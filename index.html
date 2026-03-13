@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CONGRUENCE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500;600&display=swap');
+:root{
+  --bg:#0d0f12; --bg2:#12151a; --bg3:#171b22; --bg4:#1c2028;
+  --border:#232836; --border2:#2e3448;
+  --text:#b8c4d8; --text2:#7a8aaa; --text3:#4a5470; --bright:#e8eef8;
+  --accent:#e85d30; --accent2:#c04820;
+  --f1:#e85d30; --f2:#c8960a; --f3:#2a8a3a; --f4:#1a6aaa; --f5:#7a3aaa; --f6:#aa3030; --f7:#e8eef8;
+  --mc:#ff6b4a; --md:#ff4a6b; --om:#ffb84a; --ev:#4affb8; --em:#b84aff; --id:#4ab8ff; --co:#ff4aff;
+  --p1c:#4a8a4a; --p2c:#6aaa4a; --p3c:#aaaa4a; --p4c:#cc8a4a; --p5c:#ff4a4a;
+  --serif:'DM Serif Display',Georgia,serif;
+  --mono:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:13px;line-height:1.6;min-height:100vh;max-width:600px;margin:0 auto;}
+
+/* TOPBAR */
+.topbar{background:var(–bg2);border-bottom:1px solid var(–border);padding:12px 16px;position:sticky;top:0;z-index:200;display:flex;align-items:center;gap:10px;}
+.logo{font-family:var(–serif);font-size:22px;color:var(–bright);letter-spacing:.02em;}
+.logo span{color:var(–accent);}
+.timer-disp{font-family:var(–mono);font-size:12px;color:var(–text);min-width:40px;}
+.timer-btn{font-family:var(–mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border:1px solid var(–border2);background:none;color:var(–text2);border-radius:2px;cursor:pointer;transition:all .15s;}
+.timer-btn.run{background:var(–accent);color:#fff;border-color:var(–accent);}
+.ml-auto{margin-left:auto;}
+
+/* TAB NAV */
+.tabnav{display:flex;background:var(–bg2);border-bottom:1px solid var(–border);position:sticky;top:49px;z-index:190;}
+.tab{flex:1;padding:10px 4px;text-align:center;font-family:var(–mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(–text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;}
+.tab.active{color:var(–bright);border-bottom-color:var(–accent);}
+.tab:hover:not(.active){color:var(–text);}
+.tab-badge{display:inline-block;background:var(–accent);color:#fff;font-size:7px;padding:1px 4px;border-radius:8px;margin-left:4px;vertical-align:middle;}
+
+/* PANELS */
+.panel{display:none;padding:14px;padding-bottom:80px;}
+.panel.active{display:block;}
+
+/* PHASE BAR */
+.phasebar{display:flex;background:var(–bg3);border:1px solid var(–border);border-radius:4px;overflow:hidden;margin-bottom:14px;}
+.pb-item{flex:1;padding:8px 4px;text-align:center;cursor:pointer;border-right:1px solid var(–border);transition:background .15s;}
+.pb-item:last-child{border-right:none;}
+.pb-item:hover{background:var(–bg4);}
+.pb-item.active{background:var(–bg4);}
+.pb-num{font-size:8px;font-weight:600;margin-bottom:1px;}
+.pb-name{font-size:7px;text-transform:uppercase;letter-spacing:.04em;color:var(–text3);white-space:nowrap;}
+.pb-item.done .pb-num{color:var(–p3c);}
+
+/* PHASE HEADER */
+.ph-card{border-radius:4px;padding:12px 14px;margin-bottom:14px;border:1px solid;}
+.ph-eye{font-size:8px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:3px;}
+.ph-title{font-family:var(–serif);font-size:26px;line-height:1;color:var(–bright);margin-bottom:2px;}
+.ph-sub{font-size:10px;color:var(–text2);}
+.ph-pill{display:inline-block;font-size:8px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:10px;border:1px solid currentColor;margin-top:5px;}
+
+/* SECTION LABEL */
+.slbl{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(–text3);margin:16px 0 8px;padding-bottom:5px;border-bottom:1px solid var(–border);}
+.slbl:first-child{margin-top:0;}
+
+/* TOGGLE GRID */
+.toggle-grid{display:flex;flex-direction:column;gap:4px;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(–bg3);border:1px solid var(–border);border-radius:3px;}
+.tr-label{font-size:11px;color:var(–text);}
+.tr-toggle{display:flex;border:1px solid var(–border);border-radius:2px;overflow:hidden;}
+.tt-opt{font-size:9px;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;background:none;color:var(–text3);cursor:pointer;border:none;font-family:var(–mono);transition:all .15s;}
+.tt-opt.sel{background:var(–bright);color:var(–bg);}
+
+/* GAP LIST */
+.gap-list{display:flex;flex-direction:column;gap:4px;}
+.gap-item{padding:10px 12px;background:var(–bg3);border:1px solid var(–border);border-radius:3px;cursor:pointer;transition:all .15s;}
+.gap-item.on{background:rgba(200,150,10,.08);border-color:var(–f2);}
+.gi-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.gi-name{font-size:11px;color:var(–text);}
+.gi-desc{font-size:9px;color:var(–text2);margin-top:2px;}
+.gi-check{width:18px;height:18px;border-radius:2px;border:1.5px solid var(–border2);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;transition:all .15s;}
+.gap-item.on .gi-check{background:var(–f2);border-color:var(–f2);color:#fff;}
+.gap-note{margin-top:7px;}
+.gap-note input{width:100%;font-family:var(–mono);font-size:10px;padding:6px 8px;background:var(–bg2);border:1px solid var(–border);border-radius:2px;color:var(–text);outline:none;}
+.gap-note input:focus{border-color:var(–f2);}
+
+/* MARKER LIST */
+.marker-list{display:flex;flex-direction:column;gap:3px;}
+.mk-item{display:flex;align-items:center;padding:8px 12px;background:var(–bg3);border:1px solid var(–border);border-radius:3px;gap:8px;transition:all .15s;}
+.mk-item.on{background:rgba(42,138,58,.07);border-color:var(–f3);}
+.mk-item.scan-hit{border-color:var(–accent)!important;background:rgba(232,93,48,.06)!important;}
+.mk-left{flex:1;display:flex;align-items:center;gap:9px;cursor:pointer;}
+.mk-check{width:18px;height:18px;border-radius:2px;border:1.5px solid var(–border2);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;}
+.mk-item.on .mk-check{background:var(–f3);border-color:var(–f3);color:#fff;}
+.mk-code{font-size:8px;letter-spacing:.1em;color:var(–text3);margin-bottom:1px;}
+.mk-name{font-size:11px;color:var(–text);}
+.mk-dots{display:flex;gap:2px;}
+.mk-dot{width:5px;height:5px;border-radius:50%;background:var(–border2);}
+.mk-dot.on{background:var(–accent);}
+.mk-db-btn{font-family:var(–mono);font-size:7px;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border:1px solid var(–border2);border-radius:2px;background:none;color:var(–text3);cursor:pointer;white-space:nowrap;transition:all .15s;}
+.mk-db-btn:hover{border-color:var(–text2);color:var(–text);}
+
+/* TIPO GRID */
+.tipo-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:14px;}
+.tipo-btn{padding:10px 6px;border:1px solid var(–border);border-radius:3px;background:var(–bg3);cursor:pointer;text-align:center;font-family:var(–mono);transition:all .15s;}
+.tipo-btn:hover{border-color:var(–border2);}
+.tb-name{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;color:var(–text);}
+.tb-sub{font-size:8px;color:var(–text2);}
+.tipo-btn.sel-om{background:rgba(200,150,10,.08);border-color:var(–f2);}
+.tipo-btn.sel-ne{background:rgba(232,93,48,.08);border-color:var(–f1);}
+.tipo-btn.sel-in{background:rgba(122,58,170,.08);border-color:var(–f5);}
+
+/* TOOL LIST */
+.tool-list{display:flex;flex-direction:column;gap:4px;}
+.tool-item{padding:11px 13px;background:var(–bg3);border:1px solid var(–border);border-radius:3px;display:flex;gap:10px;align-items:flex-start;transition:opacity .15s;}
+.tool-item.used{opacity:.35;}
+.ti-q{font-family:var(–serif);font-size:14px;color:var(–bright);line-height:1.3;margin-bottom:3px;}
+.ti-why{font-size:9px;color:var(–text2);}
+.ti-use{font-family:var(–mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border:1px solid var(–border2);border-radius:2px;color:var(–text2);background:none;cursor:pointer;white-space:nowrap;flex-shrink:0;margin-top:2px;transition:all .15s;}
+.ti-use.done{background:var(–f3);border-color:var(–f3);color:#fff;}
+
+/* IDENTITA */
+.id-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.id-btn{padding:16px 12px;border:2px solid var(–border);border-radius:4px;cursor:pointer;text-align:center;background:var(–bg3);transition:all .15s;}
+.id-btn:hover{border-color:var(–border2);}
+.id-btn.sel-fl{border-color:var(–f5);background:rgba(122,58,170,.08);}
+.id-btn.sel-ri{border-color:var(–f4);background:rgba(26,106,170,.08);}
+.id-icon{font-size:22px;margin-bottom:5px;}
+.id-name{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;}
+.id-name.fl{color:var(–f5);}
+.id-name.ri{color:var(–f4);}
+.id-desc{font-size:9px;color:var(–text2);line-height:1.4;}
+.id-strat{padding:12px 14px;border-radius:3px;margin-bottom:12px;}
+.id-strat.fl{background:rgba(122,58,170,.06);border-left:2px solid var(–f5);}
+.id-strat.ri{background:rgba(26,106,170,.06);border-left:2px solid var(–f4);}
+.id-strat-lbl{font-size:8px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:5px;}
+.id-strat-lbl.fl{color:var(–f5);}
+.id-strat-lbl.ri{color:var(–f4);}
+.id-strat-text{font-size:10px;line-height:1.6;color:var(–text);}
+
+/* CONTRADDIZIONI */
+.contra-list{display:flex;flex-direction:column;gap:5px;margin-bottom:8px;}
+.ct-item{padding:10px 12px;background:var(–bg3);border:1px solid var(–border);border-radius:3px;display:flex;gap:8px;align-items:flex-start;}
+.ct-num{font-family:var(–serif);font-size:18px;color:var(–text3);flex-shrink:0;line-height:1.2;}
+.ct-text{font-size:11px;color:var(–text);flex:1;}
+.ct-del{font-size:10px;color:var(–text3);cursor:pointer;padding:2px 4px;}
+.ct-add-row{display:flex;gap:6px;}
+.ct-input{flex:1;font-family:var(–mono);font-size:11px;padding:8px 10px;background:var(–bg2);border:1px solid var(–border);border-radius:3px;color:var(–text);outline:none;}
+.ct-input:focus{border-color:var(–f6);}
+.ct-add-btn{font-family:var(–mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;padding:8px 12px;background:var(–f6);color:#fff;border:none;border-radius:3px;cursor:pointer;}
+
+/* FORMULA */
+.formula-box{padding:12px 14px;background:var(–bg2);border:1px solid var(–border);border-radius:3px;margin-bottom:12px;}
+.fb-lbl{font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:var(–text3);margin-bottom:5px;}
+.fb-text{font-family:var(–serif);font-size:14px;color:var(–bright);line-height:1.4;}
+
+/* VERDICT / II */
+.ii-block{background:var(–bg3);border:1px solid var(–border);border-radius:4px;padding:24px;text-align:center;margin-bottom:12px;}
+.ii-label{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(–text3);margin-bottom:6px;}
+.ii-num{font-family:var(–serif);font-size:56px;color:var(–bright);line-height:1;}
+.ii-bar-wrap{background:var(–bg2);height:5px;border-radius:3px;overflow:hidden;margin:10px 0;}
+.ii-bar-fill{height:100%;border-radius:3px;transition:width .5s;}
+.ii-band{font-size:11px;}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:12px;}
+.sg-cell{padding:10px;background:var(–bg3);border:1px solid var(–border);border-radius:3px;text-align:center;}
+.sg-val{font-family:var(–serif);font-size:22px;color:var(–bright);margin-bottom:2px;}
+.sg-lbl{font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:var(–text3);}
+.verdict-box{padding:14px;border-radius:4px;text-align:center;margin-bottom:12px;border:1px solid;}
+.vb-label{font-size:8px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px;}
+.vb-text{font-family:var(–serif);font-size:17px;color:var(–bright);}
+
+/* INFO BOX */
+.info-box{font-size:10px;color:var(–text2);line-height:1.5;padding:9px 12px;background:var(–bg3);border-left:2px solid var(–border2);border-radius:0 3px 3px 0;margin-top:8px;}
+.info-box strong{color:var(–text);}
+
+/* TAG */
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.tag{font-size:9px;padding:3px 8px;border-radius:2px;border:1px solid var(–border);color:var(–text3);}
+.tag.hit{background:rgba(42,138,58,.1);border-color:var(–f3);color:var(–f3);}
+
+/* EXPORT BTN */
+.export-btn{width:100%;padding:12px;font-family:var(–mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;background:var(–bg3);color:var(–text);border:1px solid var(–border);border-radius:3px;cursor:pointer;transition:all .15s;margin-top:8px;}
+.export-btn:hover{background:var(–bg4);border-color:var(–border2);}
+
+/* BOTTOM NAV */
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:600px;background:var(–bg2);border-top:1px solid var(–border);padding:10px 14px;display:flex;gap:8px;z-index:150;}
+.bn-btn{flex:1;font-family:var(–mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:10px;border:1px solid var(–border);border-radius:3px;background:var(–bg3);color:var(–text2);cursor:pointer;transition:all .15s;}
+.bn-btn.primary{background:var(–accent);color:#fff;border-color:var(–accent);}
+.bn-btn:disabled{opacity:.3;cursor:default;}
+.bn-btn:hover:not(:disabled):not(.primary){border-color:var(–border2);color:var(–text);}
+
+/* ===== SCAN PANEL ===== */
+.scan-area{width:100%;min-height:120px;font-family:var(–mono);font-size:12px;padding:12px;background:var(–bg2);border:1px solid var(–border);border-radius:4px;color:var(–text);outline:none;resize:vertical;line-height:1.6;}
+.scan-area:focus{border-color:var(–border2);}
+.scan-area::placeholder{color:var(–text3);}
+.scan-btn{width:100%;padding:11px;font-family:var(–mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;background:var(–accent);color:#fff;border:none;border-radius:3px;cursor:pointer;margin-top:8px;transition:background .15s;}
+.scan-btn:hover{background:var(–accent2);}
+.scan-results{margin-top:14px;}
+.sr-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.sr-title{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(–text3);}
+.sr-count{font-family:var(–serif);font-size:18px;color:var(–bright);}
+.scan-hit-card{padding:10px 12px;background:var(–bg3);border:1px solid var(–border);border-radius:3px;margin-bottom:5px;cursor:pointer;transition:all .15s;}
+.scan-hit-card:hover{border-color:var(–border2);}
+.scan-hit-card.active-hit{border-color:var(–accent);background:rgba(232,93,48,.06);}
+.sh-top{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.sh-code{font-size:9px;letter-spacing:.1em;color:var(–text3);}
+.sh-name{font-size:12px;color:var(–bright);}
+.sh-cat{font-size:8px;padding:1px 5px;border-radius:2px;font-weight:600;}
+.sh-evidence{font-size:10px;color:var(–text2);font-style:italic;line-height:1.4;padding-left:4px;border-left:2px solid var(–border2);}
+.sh-peso{font-size:8px;padding:2px 5px;border-radius:2px;margin-left:auto;}
+.scan-apply-btn{width:100%;padding:10px;font-family:var(–mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;background:var(–bg3);color:var(–text);border:1px solid var(–border);border-radius:3px;cursor:pointer;margin-top:10px;transition:all .15s;}
+.scan-apply-btn:hover{background:var(–f3);border-color:var(–f3);color:#fff;}
+
+/* ===== DB PANEL ===== */
+.db-search-row{display:flex;gap:6px;margin-bottom:8px;}
+.db-search{flex:1;font-family:var(–mono);font-size:11px;padding:8px 10px;background:var(–bg2);border:1px solid var(–border);border-radius:3px;color:var(–text);outline:none;}
+.db-search:focus{border-color:var(–border2);}
+.db-search::placeholder{color:var(–text3);}
+.db-clr{font-family:var(–mono);font-size:9px;padding:8px 10px;background:var(–bg3);border:1px solid var(–border);border-radius:3px;color:var(–text2);cursor:pointer;}
+.db-pills{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px;padding-bottom:2px;}
+.db-pills::-webkit-scrollbar{display:none;}
+.db-pill{flex-shrink:0;font-family:var(–mono);font-size:8px;letter-spacing:.07em;text-transform:uppercase;padding:4px 9px;border:1px solid var(–border);border-radius:12px;background:none;color:var(–text3);cursor:pointer;transition:all .15s;white-space:nowrap;}
+.db-pill.active{background:var(–accent2);color:#fff;border-color:var(–accent2);}
+.db-filter-row{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap;}
+.db-pb{font-family:var(–mono);font-size:8px;padding:3px 7px;border-radius:2px;border:1px solid var(–border);background:none;color:var(–text3);cursor:pointer;}
+.db-pb.p1{background:rgba(74,138,74,.15);color:var(–p1c);border-color:var(–p1c);}
+.db-pb.p2{background:rgba(106,170,74,.15);color:var(–p2c);border-color:var(–p2c);}
+.db-pb.p3{background:rgba(170,170,74,.15);color:var(–p3c);border-color:var(–p3c);}
+.db-pb.p4{background:rgba(204,138,74,.15);color:var(–p4c);border-color:var(–p4c);}
+.db-pb.p5{background:rgba(255,74,74,.15);color:var(–p5c);border-color:var(–p5c);}
+.db-voce{border-bottom:1px solid var(–border);cursor:pointer;transition:background .1s;}
+.db-voce:hover{background:var(–bg3);}
+.db-voce.open{background:var(–bg3);}
+.db-voce.highlight{border-color:var(–accent)!important;background:rgba(232,93,48,.05)!important;}
+.dv-head{padding:12px 14px;display:flex;align-items:flex-start;gap:8px;}
+.dv-left{flex:1;}
+.dv-code{font-size:10px;font-weight:600;margin-bottom:2px;display:flex;align-items:center;gap:6px;}
+.dv-eti{font-size:13px;color:var(–bright);margin-bottom:2px;}
+.dv-prev{font-size:10px;color:var(–text2);}
+.dv-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;}
+.db-cat-badge{font-size:8px;font-weight:600;padding:2px 5px;border-radius:2px;}
+.db-peso{font-size:9px;font-weight:600;padding:2px 5px;border-radius:2px;}
+.db-spec{display:flex;gap:2px;}
+.db-sdot{width:5px;height:5px;border-radius:50%;background:var(–border2);}
+.db-sdot.on{background:var(–accent);}
+.dv-body{border-top:1px solid var(–border);padding:12px 14px;display:none;grid-template-columns:1fr 1fr;gap:12px 18px;}
+.db-voce.open .dv-body{display:grid;}
+.dv-field{display:flex;flex-direction:column;gap:3px;}
+.dv-field.full{grid-column:1/-1;}
+.dv-fl{font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:var(–text3);}
+.dv-fv{font-size:11px;color:var(–text);line-height:1.5;}
+.dv-ep{color:#4aaa6a;}
+.dv-en{color:var(–text3);font-style:italic;}
+.dv-op{font-size:11px;color:#aacc88;background:rgba(74,138,74,.08);border-left:2px solid rgba(74,138,74,.4);padding:6px 9px;border-radius:0 2px 2px 0;}
+.dv-q-item{background:var(–bg2);border-radius:2px;padding:7px 9px;margin-bottom:4px;}
+.dv-q-text{font-size:12px;color:var(–bright);margin-bottom:2px;}
+.dv-q-why{font-size:9px;color:var(–text3);}
+.dv-cooc-list{display:flex;flex-wrap:wrap;gap:4px;}
+.dv-cooc{font-size:9px;padding:2px 6px;border-radius:2px;border:1px solid var(–border);cursor:pointer;display:flex;align-items:center;gap:3px;}
+.dv-cooc:hover{border-color:var(–border2);}
+.dv-rel{font-size:7px;font-weight:600;padding:1px 3px;border-radius:2px;}
+.AMP{background:rgba(138,255,74,.1);color:#8aff4a;}
+.ATT{background:rgba(255,170,74,.1);color:#ffaa4a;}
+.IMP{background:rgba(74,170,255,.1);color:#4aaaff;}
+.EXC{background:rgba(255,74,170,.1);color:#ff4aaa;}
+.dv-pat-row{display:flex;flex-wrap:wrap;gap:4px;}
+.dv-pat{font-size:8px;padding:2px 6px;border-radius:2px;border:1px solid;}
+.dv-tipo-row{display:flex;flex-wrap:wrap;gap:4px;}
+.dv-tipo{font-size:8px;padding:2px 6px;border-radius:2px;}
+.tipo-om{background:rgba(200,150,10,.1);color:#c8960a;}
+.tipo-neg{background:rgba(232,93,48,.1);color:#e85d30;}
+.tipo-inv{background:rgba(122,58,170,.1);color:#7a3aaa;}
+.tipo-sin{background:rgba(74,170,144,.1);color:#4aaa90;}
+.dv-note{background:var(–bg2);border-left:2px solid var(–border2);padding:7px 9px;border-radius:0 2px 2px 0;font-size:10px;color:var(–text2);font-style:italic;}
+.dv-fonte{font-size:9px;color:var(–text3);font-style:italic;padding-top:5px;border-top:1px solid var(–border);}
+
+mark{background:rgba(232,93,48,.2);color:var(–accent);border-radius:1px;padding:0 1px;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:var(–bg);}
+::-webkit-scrollbar-thumb{background:var(–border2);border-radius:2px;}
+</style>
+
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">CON<span>GRU</span>ENCE</div>
+  <div class="ml-auto" style="display:flex;align-items:center;gap:8px;">
+    <div class="timer-disp" id="timerDisp">00:00</div>
+    <button class="timer-btn" id="timerBtn" onclick="toggleTimer()">Start</button>
+  </div>
+</div>
+
+<div class="tabnav">
+  <div class="tab active" id="tab-sess" onclick="setTab('sess')">Sessione</div>
+  <div class="tab" id="tab-scan" onclick="setTab('scan')">Analisi<span class="tab-badge" id="scan-badge" style="display:none">0</span></div>
+  <div class="tab" id="tab-db" onclick="setTab('db')">Database</div>
+</div>
+
+<div class="panel active" id="panel-sess">
+  <div class="phasebar" id="phaseBar"></div>
+  <div id="sessContent"></div>
+  <div style="height:70px"></div>
+</div>
+
+<div class="panel" id="panel-scan">
+  <div class="slbl">Testo da analizzare</div>
+  <textarea class="scan-area" id="scanText" placeholder="Incolla qui la dichiarazione o trascrizione da analizzare..."></textarea>
+  <button class="scan-btn" onclick="runScan()">▶ Analizza testo</button>
+  <div class="scan-results" id="scanResults" style="display:none"></div>
+</div>
+
+<div class="panel" id="panel-db">
+  <div class="db-search-row">
+    <input class="db-search" id="dbSearch" placeholder="Cerca codice, etichetta, testo..." oninput="dbOnSearch(this.value)"/>
+    <button class="db-clr" onclick="dbClear()">✕</button>
+  </div>
+  <div class="db-pills" id="dbPills"></div>
+  <div class="db-filter-row" id="dbPesoRow"></div>
+  <div id="dbList"></div>
+</div>
+
+<div class="bottomnav" id="bottomNav" style="display:none"></div>
+
+<script>
+// ============================================================
+// STATO GLOBALE
+// ============================================================
+var activeTab = 'sess';
+var tSec=0, tRun=false, tInt=null;
+var cp = 0;
+var S = {
+  bl:{io:null,he:null,vel:null,str:null,les:null,vis:null},
+  gaps:{g1:false,g2:false,g3:false,g4:false},
+  gapNotes:{g1:'',g2:'',g3:'',g4:''},
+  markers: new Set(),
+  toolsUsed: new Set(),
+  tipo: null,
+  identita: null,
+  ct: [],
+  scanHits: []
+};
+
+var dbActiveCat='ALL', dbActivePesi=new Set([1,2,3,4,5]), dbSearchQ='', dbOpenSet=new Set(), dbHighlight=null;
+
+// ============================================================
+// DATI FASE VETTORE
+// ============================================================
+var PH=[
+  {id:'f1',n:'Baseline',sub:'Profilo linguistico di riferimento',du:'5–10 min',col:'var(--f1)'},
+  {id:'f2',n:'Mappa',sub:'Gap nella narrazione spontanea',du:'10–20 min',col:'var(--f2)'},
+  {id:'f3',n:'Sonda',sub:'Rilevazione marker linguistici',du:'10–25 min',col:'var(--f3)'},
+  {id:'f4',n:'Pressione',sub:'Carico cognitivo per tipo narrativo',du:'variabile',col:'var(--f4)'},
+  {id:'f5',n:'Identità',sub:'Classificazione stile di inganno',du:'—',col:'var(--f5)'},
+  {id:'f6',n:'Contenimento',sub:'Presentazione contraddizioni',du:'variabile',col:'var(--f6)'},
+  {id:'f7',n:'Verdetto',sub:'Indice di inconsistenza',du:'—',col:'var(--f7)'}
+];
+var BL=[
+  {id:'io',label:'Tasso IO',a:'alto',b:'basso'},
+  {id:'he',label:'Hedging',a:'lieve',b:'marcato'},
+  {id:'vel',label:'Velocità risposta',a:'rapida',b:'lenta'},
+  {id:'str',label:'Struttura',a:'lineare',b:'digressiva'},
+  {id:'les',label:'Lessico emotivo',a:'presente',b:'assente'},
+  {id:'vis',label:'Contatto visivo',a:'diretto',b:'evitante'}
+];
+var GAPS=[
+  {id:'g1',name:'Gap temporale',desc:'Periodo di tempo non coperto nella narrazione'},
+  {id:'g2',name:'Gap causale',desc:'Azione senza motivazione dichiarata'},
+  {id:'g3',name:'Gap agentivo',desc:'Chi ha fatto non è chiaramente identificato'},
+  {id:'g4',name:'Gap emotivo',desc:'Evento ad alto impatto senza reazione emotiva'}
+];
+var MKR_SESS=[
+  {id:'ID-007',name:'Riduzione IO',sp:3},
+  {id:'ID-009',name:'Racconto 3ª persona',sp:3},
+  {id:'ID-008',name:'Shift noi→io',sp:2},
+  {id:'MC-003',name:'Passivizzazione',sp:3},
+  {id:'MC-004',name:'Spostamento agentività',sp:3},
+  {id:'CO-007',name:'Alibi iperpreciso',sp:3},
+  {id:'OM-002',name:'Gap temporale',sp:2},
+  {id:'CO-001',name:'Contraddizione interna',sp:3},
+  {id:'MD-003',name:'Hedging eccessivo',sp:3},
+  {id:'CO-008',name:'Sapere inatteso',sp:3},
+  {id:'MD-011',name:'Over-onestà',sp:2},
+  {id:'MD-012',name:'Risposta sbagliata',sp:3},
+  {id:'MD-009',name:'Negazione qualificata',sp:3},
+  {id:'MD-010',name:'Negazione parziale',sp:3},
+  {id:'MD-004',name:'Negazione ridondante',sp:2},
+  {id:'OM-008',name:'Assenza sensoriale',sp:3},
+  {id:'OM-001',name:'Omissione agente',sp:3},
+  {id:'MD-002',name:'Intro non richiesta',sp:2},
+  {id:'EV-003',name:'Controdomanda',sp:3},
+  {id:'EV-004',name:'Difesa non richiesta',sp:2},
+  {id:'MC-005',name:'Frame shift',sp:2}
+];
+var TOOLS={
+  omissione:[
+    {id:'om1',q:'Cosa è successo tra [A] e [B]?',why:'Riempie il gap con richiesta diretta.'},
+    {id:'om2',q:'C\'è qualcosa che non mi hai ancora detto?',why:'Apertura diretta all\'omissione.'},
+    {id:'om3',q:'Torna a [punto critico]. Descrivimelo nel dettaglio.',why:'Forza l\'espansione del punto compresso.'}
+  ],
+  negazione:[
+    {id:'ne1',q:'Non ti chiedo che tipo di persona sei — ti chiedo se l\'hai fatto.',why:'Separa difesa identitaria dall\'atto.'},
+    {id:'ne2',q:'Prima hai detto [X]. Adesso dici [Y]. Come si tengono insieme?',why:'Presenta la contraddizione esplicitamente.'},
+    {id:'ne3',q:'Raccontami la stessa cosa al contrario — dalla fine.',why:'Reverse recall sfalda la struttura preparata.'},
+    {id:'ne4',q:'Sì o no — hai fatto [azione specifica]?',why:'Forza la risposta binaria.'}
+  ],
+  invenzione:[
+    {id:'in1',q:'Cosa sentivi fisicamente — temperatura, suoni, odori?',why:'Reality Monitoring sensoriale diretto.'},
+    {id:'in2',q:'C\'è stato qualcosa che non ha funzionato come previsto?',why:'Le complicazioni autentiche mancano nell\'invenzione.'},
+    {id:'in3',q:'Ridimmelo con parole completamente diverse.',why:'Il racconto memorizzato non si reformula.'}
+  ]
+};
+var STRAT={
+  fluida:{lbl:'Identità Fluida — Strategia',cls:'fl',text:'Non usare leve identitarie — il sé è già negoziabile. Ancora ogni affermazione nel tempo: fai dichiarare la stessa cosa in momenti diversi, poi presenta le discrepanze in sequenza cronologica. Il soggetto fluido non ha memoria stabile da proteggere, ma ha detto cose specifiche in momenti specifici.'},
+  rigida:{lbl:'Identità Rigida — Strategia',cls:'ri',text:'Scontra la versione con l\'identità dichiarata. «Una persona come quella che descrivi avrebbe fatto esattamente questo.» Ogni contraddizione mette in dubbio chi è, non solo cosa ha fatto. Non concedere uscite identitarie: «sono fatto così», «non sono il tipo».'}
+};
+var ATTESI={fluida:['MC-003','MD-003','OM-002','MC-005','OM-001'],rigida:['MD-009','MD-011','ID-009','MD-010','CO-001']};
+</script>
+
+<script>
+// ============================================================
+// DATABASE LINGUA COMPLETO
+// ============================================================
+var CAT_COL={MC:'#ff6b4a',MD:'#ff4a6b',OM:'#ffb84a',EV:'#4affb8',EM:'#b84aff',ID:'#4ab8ff',CO:'#ff4aff'};
+var PESO_LBL={1:'trascurabile',2:'debole',3:'medio',4:'forte',5:'critico'};
+var PAT_META={
+  PAT01:{name:'Dissociazione agentiva',tipo:'omissione'},PAT02:{name:'Alibi costruito',tipo:'invenzione'},
+  PAT03:{name:'Schermo linguistico',tipo:'negazione'},PAT04:{name:'Vuoto centrale',tipo:'omissione'},
+  PAT05:{name:'Overload epistemico',tipo:'invenzione'},PAT06:{name:'Controllo del frame',tipo:'negazione'},
+  PAT07:{name:'Protesta di onestà',tipo:'negazione'},PAT08:{name:'Distanza massima',tipo:'omissione'},
+  PAT09:{name:'Reality gap',tipo:'invenzione'},PAT10:{name:'Sapere inatteso',tipo:'omissione'},
+  PAT11:{name:'Alibi morale',tipo:'negazione'},PAT12:{name:'Shift epistemico',tipo:'negazione'},
+  PAT13:{name:'Risposta sistematica sbagliata',tipo:'negazione'}
+};
+var TIPO_COL={omissione:'#c8960a',negazione:'#e85d30',invenzione:'#7a3aaa',sincero:'#4aaa90'};
+var DB=[
+  {codice:'MC-001',etichetta:'Comparativo senza ancoraggio',cat:'MC',subcat:'Framing',def:'Uso di aggettivi comparativi o superlativi privi di termine di paragone esplicito, che presuppongono un frame valutativo non dichiarato.',ep:['"è la soluzione più sicura"','"era preferibile agire così"'],en:['"è più veloce del modello precedente"'],peso:3,spec:2,operativo:'Chiedi sempre: più sicuro rispetto a cosa?',domande:[{q:'Quando dici "migliore" — rispetto a cosa?',why:'Forza la dichiarazione del termine di paragone.'}],cooc:[{c:'MC-002',r:'AMP'},{c:'MC-006',r:'AMP'}],tipi:['omissione'],pattern:[],note:'Segnale debole in isolamento.',fonte:''},
+  {codice:'MC-002',etichetta:'Nominalizzazione presuppositiva',cat:'MC',subcat:'Framing',def:'Trasformazione di un processo o giudizio in sostantivo, incorporando una valutazione come fatto acquisito.',ep:['"il problema della migrazione"','"il fallimento di X"'],en:['"la questione migratoria è complessa"'],peso:3,spec:2,operativo:'Per ogni nominalizzazione chiedi: chi ha stabilito che è un problema?',domande:[{q:'Perché lo chiami "fallimento"?',why:'Mette in discussione la valutazione incorporata.'}],cooc:[{c:'MC-001',r:'AMP'},{c:'MC-007',r:'IMP'}],tipi:['omissione','negazione'],pattern:[],note:'',fonte:'Pennebaker (2011)'},
+  {codice:'MC-003',etichetta:'Passivizzazione deagentivante',cat:'MC',subcat:'Reframing narrativo',def:'Uso della forma passiva per eliminare o oscurare l\'agente responsabile di un\'azione.',ep:['"sono state prese decisioni"','"gli errori sono stati commessi"'],en:['"la porta è stata aperta da Mario"'],peso:4,spec:3,operativo:'Per ogni passiva senza agente: chi ha fatto questa cosa?',domande:[{q:'Chi ha preso questa decisione?',why:'Forza il nominare dell\'agente.'},{q:'Stai parlando di te?',why:'Riancora la passiva al soggetto.'}],cooc:[{c:'MC-004',r:'AMP'},{c:'OM-001',r:'IMP'}],tipi:['omissione'],pattern:['PAT01','PAT08'],note:'Peso aumenta quando l\'agente implicato è il soggetto parlante.',fonte:'Pennebaker (2011); Sapir (1987)'},
+  {codice:'MC-004',etichetta:'Spostamento di agentività',cat:'MC',subcat:'Reframing narrativo',def:'Riassegnazione grammaticale o narrativa della responsabilità verso altri o forze impersonali.',ep:['"mi hai messo in questa situazione"','"le circostanze hanno imposto"'],en:['"ho sbagliato perché ero sotto pressione"'],peso:4,spec:3,operativo:'Mappa chi viene nominato come causa.',domande:[{q:'Cosa hai fatto tu concretamente in quel momento?',why:'Forza il ritorno all\'agentività diretta.'}],cooc:[{c:'MC-003',r:'AMP'},{c:'EM-004',r:'AMP'}],tipi:['omissione','negazione'],pattern:['PAT01','PAT08'],note:'',fonte:'Pennebaker (2011)'},
+  {codice:'MC-005',etichetta:'Presupposizione incorporata',cat:'MC',subcat:'Framing',def:'Affermazione che contiene come presupposta una proposizione non dichiarata che il destinatario tende ad accettare implicitamente.',ep:['"quando torneremo a collaborare..."','"dopo che avrai capito la situazione..."'],en:['"se dovessimo collaborare di nuovo"'],peso:4,spec:3,operativo:'Isola la presupposizione dalla proposizione principale.',domande:[{q:'Stai dando per scontato che X — perché?',why:'Porta alla superficie la presupposizione.'}],cooc:[{c:'MC-006',r:'AMP'},{c:'MC-007',r:'AMP'}],tipi:['omissione','negazione'],pattern:['PAT06'],note:'',fonte:'Levine (2014)'},
+  {codice:'MC-006',etichetta:'Quantificatore vago strategico',cat:'MC',subcat:'Framing',def:'Uso di quantificatori indefiniti in posizione retorica chiave.',ep:['"molti esperti concordano"','"spesso in questi casi..."'],en:['"il 60% dei casi"'],peso:2,spec:1,operativo:'Chiedi: quanti? Quali esperti?',domande:[{q:'Quando dici "molti" — a chi ti riferisci?',why:'Forza la specificazione.'}],cooc:[{c:'MC-001',r:'AMP'},{c:'MC-005',r:'AMP'}],tipi:['negazione'],pattern:[],note:'Raramente diagnostico da solo.',fonte:''},
+  {codice:'MC-007',etichetta:'Universalizzazione normalizzante',cat:'MC',subcat:'Normalizzazione',def:'Presentazione di un comportamento specifico come universale per ridurre la resistenza del destinatario.',ep:['"tutti lo fanno"','"è normale in questi contesti"'],en:['"molte persone affrontano questa situazione"'],peso:3,spec:2,operativo:'Verifica se la normalizzazione corrisponde alla realtà.',domande:[{q:'Davvero tutti lo fanno?',why:'Mette alla prova l\'universalizzazione.'}],cooc:[{c:'MC-008',r:'AMP'},{c:'EM-006',r:'AMP'}],tipi:['omissione'],pattern:['PAT11'],note:'',fonte:''},
+  {codice:'MC-008',etichetta:'Concessione-minimizzatore',cat:'MC',subcat:'Normalizzazione',def:'Struttura retorica in cui una concessione apparente precede una minimizzazione che la neutralizza.',ep:['"certo, capisco, ma in realtà..."','"hai ragione in parte, però..."'],en:['"hai ragione, ho sbagliato"'],peso:3,spec:2,operativo:'Isola la concessione. Quanto è specifica?',domande:[{q:'Hai detto "certo" — quindi confermi che è successo?',why:'Blocca la concessione prima del minimizzatore.'}],cooc:[{c:'MC-007',r:'AMP'},{c:'MD-003',r:'ATT'}],tipi:['negazione'],pattern:['PAT03'],note:'',fonte:''},
+  {codice:'MC-009',etichetta:'Blocco referenziale',cat:'MC',subcat:'Isolamento contestuale',def:'Istruzione esplicita o implicita a ignorare fonti esterne di verifica.',ep:['"lascia perdere quello che dicono gli altri"','"questo è tra noi"'],en:['"preferisco che ne parliamo direttamente"'],peso:5,spec:3,operativo:'Documenta ogni tentativo di isolare il discorso da verifiche esterne.',domande:[{q:'Perché non dovrei considerare quello che dicono gli altri?',why:'Mette in discussione il blocco.'}],cooc:[{c:'MC-010',r:'AMP'},{c:'EM-003',r:'AMP'}],tipi:['omissione','negazione'],pattern:[],note:'Marker precoce di isolamento sistematico.',fonte:''},
+  {codice:'MC-010',etichetta:'Ridefinizione terminologica in corso',cat:'MC',subcat:'Isolamento contestuale',def:'Alterazione del significato di termini chiave durante la conversazione senza segnalarlo.',ep:['uso di "lealtà" per indicare obbedienza'],en:['"con X intendo dire Y"'],peso:5,spec:3,operativo:'Tieni un glossario dei termini chiave.',domande:[{q:'Cosa intendi esattamente quando dici "X"?',why:'Ancora il termine prima che venga ridefinito.'}],cooc:[{c:'MC-009',r:'AMP'},{c:'MC-005',r:'AMP'}],tipi:['negazione'],pattern:[],note:'Più visibile su trascrizioni longitudinali.',fonte:''},
+  {codice:'MD-001',etichetta:'Affermazione contraddetta da evidenza',cat:'MD',subcat:'Falsificazione esplicita',def:'Dichiarazione fattuale diretta che contraddice evidenze disponibili.',ep:['"non ero presente" (smentito da testimoni)'],en:['"non ricordo esattamente"'],peso:5,spec:3,operativo:'Confronta sistematicamente ogni affermazione con le evidenze.',domande:[{q:'Hai detto X — ma abbiamo Y che dice il contrario.',why:'Presenta la contraddizione.'}],cooc:[{c:'MD-002',r:'AMP'},{c:'CO-001',r:'AMP'}],tipi:['negazione'],pattern:['PAT12'],note:'Richiede evidenza esterna.',fonte:'Vrij (2008)'},
+  {codice:'MD-002',etichetta:'Overspecificazione difensiva',cat:'MD',subcat:'Costruzione falsa',def:'Aggiunta eccessiva di dettagli verificabili per costruire credibilità attorno a un nucleo non verificabile.',ep:['"ero a casa dalle 19:47, ho cenato alle 20:15..."'],en:['"ricordo bene perché era il mio compleanno"'],peso:4,spec:3,operativo:'La densità di dettagli periferici verificabili è inversamente correlata all\'autenticità del nucleo.',domande:[{q:'Come fai a sapere con certezza che erano le 19:47?',why:'Chiede la fonte della precisione.'}],cooc:[{c:'MD-003',r:'AMP'},{c:'CO-006',r:'IMP'}],tipi:['invenzione'],pattern:['PAT02','PAT09'],note:'',fonte:'Steller & Köhnken (1989)'},
+  {codice:'MD-003',etichetta:'Hedging eccessivo su fatti centrali',cat:'MD',subcat:'Attenuazione strategica',def:'Uso sistematico di qualificatori su elementi che il soggetto dovrebbe conoscere con certezza.',ep:['"mi sembra di averlo fatto"','"non sono sicuro, ma credo di no"'],en:['"non ricordo la data esatta"'],peso:3,spec:2,operativo:'Classifica ogni affermazione. L\'hedging diagnostico è selettivo sui nodi critici.',domande:[{q:'"Credo" — o lo hai fatto o no. Qual è?',why:'Forza la scelta binaria.'}],cooc:[{c:'MD-004',r:'AMP'},{c:'EV-002',r:'AMP'}],tipi:['negazione'],pattern:['PAT05','PAT12'],note:'',fonte:'Vrij (2008)'},
+  {codice:'MD-004',etichetta:'Negazione con ripetizione',cat:'MD',subcat:'Costruzione falsa',def:'Negazione rinforzata da ripetizione che eccede quanto richiesto.',ep:['"assolutamente no, mai, in nessun modo"'],en:['"no, davvero"'],peso:4,spec:3,operativo:'La ripetizione ha funzione persuasiva, non descrittiva.',domande:[{q:'Perché hai bisogno di dirmelo quattro volte?',why:'Meta-comunicazione sulla ridondanza.'}],cooc:[{c:'MD-005',r:'AMP'},{c:'EM-003',r:'IMP'}],tipi:['negazione'],pattern:['PAT07'],note:'',fonte:'Vrij (2008)'},
+  {codice:'MD-005',etichetta:'Inversione dell\'onere probatorio',cat:'MD',subcat:'Strategia difensiva',def:'Il soggetto sposta la responsabilità della prova sull\'interlocutore.',ep:['"dimostrami che l\'ho fatto"'],en:['"non ho prove, puoi verificare?"'],peso:3,spec:2,operativo:'Segnala resistenza alla verifica.',domande:[{q:'Non ti sto chiedendo di dimostrare niente — rispondimi.',why:'Mantiene la struttura.'}],cooc:[{c:'EV-003',r:'AMP'},{c:'MD-006',r:'IMP'}],tipi:['negazione'],pattern:['PAT06'],note:'',fonte:''},
+  {codice:'MD-006',etichetta:'Confessione parziale strategica',cat:'MD',subcat:'Attenuazione strategica',def:'Ammissione di una colpa minore per proteggere un\'informazione più rilevante.',ep:['ammette X (già noto) mentre X\' rimane nascosto'],en:['"ho sbagliato su tutto"'],peso:4,spec:3,operativo:'Identifica cosa non viene confessato.',domande:[{q:'Hai detto che hai sbagliato su X — c\'è altro?',why:'Non si ferma alla confessione parziale.'}],cooc:[{c:'MC-008',r:'AMP'},{c:'OM-003',r:'IMP'}],tipi:['omissione'],pattern:[],note:'',fonte:'Adams (1996)'},
+  {codice:'MD-007',etichetta:'Generalizzazione evasiva',cat:'MD',subcat:'Attenuazione strategica',def:'Risposta a una domanda specifica con un\'affermazione generale che non risponde.',ep:['D: "Eri lì?" R: "Non vado spesso in quel posto"'],en:['"di solito non vado lì, ma quel giorno sì"'],peso:3,spec:2,operativo:'Produce falsa implicatura senza affermare il falso.',domande:[{q:'Non ti ho chiesto se ci vai spesso — ti ho chiesto di quel giorno.',why:'Riancora alla domanda.'}],cooc:[{c:'EV-001',r:'AMP'},{c:'MD-003',r:'IMP'}],tipi:['omissione','negazione'],pattern:['PAT13'],note:'',fonte:'Sapir (1987)'},
+  {codice:'MD-008',etichetta:'Falsa precisione',cat:'MD',subcat:'Costruzione falsa',def:'Uso di dati numerici specifici non verificabili per conferire credibilità.',ep:['"erano esattamente le 14:37"','"c\'erano 23 persone"'],en:['"erano circa le tre"'],peso:3,spec:2,operativo:'La specificità è nel dato numerico.',domande:[{q:'Come fai a sapere che erano esattamente 23?',why:'Chiede la fonte della precisione.'}],cooc:[{c:'MD-002',r:'AMP'},{c:'CO-003',r:'IMP'}],tipi:['invenzione'],pattern:['PAT02'],note:'',fonte:''},
+  {codice:'MD-009',etichetta:'Negazione qualificata',cat:'MD',subcat:'Negazione indiretta',def:'Il soggetto nega descrivendo il proprio carattere invece dell\'atto specifico.',ep:['"Non sono una persona che userebbe mai i dati degli altri"'],en:['"Non l\'ho fatto"'],peso:4,spec:3,operativo:'Distingui tra negazione dell\'atto e del carattere.',domande:[{q:'Non ti ho chiesto che tipo di persona sei — hai fatto questa cosa?',why:'Riporta alla negazione dell\'atto.'}],cooc:[{c:'MD-010',r:'AMP'},{c:'ID-003',r:'AMP'}],tipi:['negazione'],pattern:['PAT03','PAT11'],note:'',fonte:'Sapir (1987)'},
+  {codice:'MD-010',etichetta:'Negazione parziale',cat:'MD',subcat:'Negazione indiretta',def:'Nega una versione estrema dell\'accusa invece della versione reale.',ep:['"Non ho mai aggredito fisicamente nessuno"'],en:['"Non ho spinto Mario"'],peso:4,spec:3,operativo:'La versione negata corrisponde all\'accusa reale?',domande:[{q:'Non ti ho parlato di aggressione — ti ho chiesto della spinta.',why:'Riporta alla versione specifica.'}],cooc:[{c:'MD-009',r:'AMP'},{c:'EV-006',r:'IMP'}],tipi:['negazione'],pattern:['PAT03'],note:'',fonte:'Adams (1996)'},
+  {codice:'MD-011',etichetta:'Over-affermazione di onestà',cat:'MD',subcat:'Strategia difensiva',def:'Formule di giuramento che eccedono la richiesta.',ep:['"Vi giuro sulla vita dei miei figli..."'],en:['"Posso assicurarti che"'],peso:3,spec:2,operativo:'Le persone oneste non enfatizzano la propria onestà.',domande:[{q:'Non ho dubitato della tua onestà — perché sottolinearlo?',why:'Meta-comunicazione sull\'enfasi.'}],cooc:[{c:'MD-004',r:'AMP'}],tipi:['negazione'],pattern:['PAT07'],note:'',fonte:'Ekman (1985)'},
+  {codice:'MD-012',etichetta:'Risposta alla domanda sbagliata',cat:'MD',subcat:'Evasione implicita',def:'Il soggetto risponde a una versione modificata della domanda posta.',ep:['D: "Hai aperto quel file?" R: "Io non ho mai violato le policy"'],en:['"No, non l\'ho aperto"'],peso:3,spec:3,operativo:'Trascrivi domanda e risposta. Sono sulla stessa cosa?',domande:[{q:'La mia domanda era: hai aperto quel file — sì o no?',why:'Riancora la domanda.'}],cooc:[{c:'EV-001',r:'AMP'},{c:'EV-006',r:'AMP'}],tipi:['negazione','omissione'],pattern:['PAT13'],note:'',fonte:'Sapir (1987)'},
+  {codice:'OM-001',etichetta:'Omissione di agente',cat:'OM',subcat:'Omissione strutturale',def:'Eliminazione sistematica del responsabile di un\'azione senza forma passiva.',ep:['"la decisione è arrivata"','"si è deciso di procedere"'],en:['"non so chi abbia deciso"'],peso:4,spec:3,operativo:'Distinto da MC-003: qui l\'agente è assente, non rimosso.',domande:[{q:'Chi ha preso questa decisione?',why:'Forza il nominare dell\'agente.'}],cooc:[{c:'MC-003',r:'AMP'},{c:'OM-002',r:'IMP'}],tipi:['omissione'],pattern:['PAT01','PAT04'],note:'',fonte:''},
+  {codice:'OM-002',etichetta:'Omissione di intervallo temporale',cat:'OM',subcat:'Omissione strutturale',def:'Salto non dichiarato in un arco temporale rilevante.',ep:['narrazione da "la mattina" a "quella sera" senza coprire il pomeriggio critico'],en:['"nel frattempo non è successo nulla di rilevante"'],peso:4,spec:3,operativo:'Costruisci una timeline della narrazione.',domande:[{q:'Cosa è successo tra [A] e [B]?',why:'Riempie il gap.'}],cooc:[{c:'OM-003',r:'AMP'},{c:'CO-002',r:'IMP'}],tipi:['omissione'],pattern:['PAT04'],note:'',fonte:'Adams (1996)'},
+  {codice:'OM-003',etichetta:'Omissione per selezione tematica',cat:'OM',subcat:'Omissione selettiva',def:'Risposta a una domanda composta che affronta solo gli elementi non problematici.',ep:['D: "Quando sei arrivato e con chi?" R: "Sono arrivato alle nove"'],en:['"non so rispondere alla seconda parte"'],peso:3,spec:2,operativo:'Per ogni domanda composita verifica che tutte le parti abbiano risposta.',domande:[{q:'Hai risposto al "quando" — e il "con chi"?',why:'Esplicita la parte non risposta.'}],cooc:[{c:'EV-001',r:'IMP'},{c:'MD-006',r:'AMP'}],tipi:['omissione'],pattern:['PAT04','PAT13'],note:'',fonte:''},
+  {codice:'OM-004',etichetta:'Minimizzazione quantitativa',cat:'OM',subcat:'Omissione selettiva',def:'Riduzione della portata di un evento attraverso selezione di parametri.',ep:['"era solo una volta"','"al massimo cinque minuti"'],en:['"è successo raramente"'],peso:3,spec:2,operativo:'Valuta sempre rispetto a scala contestuale.',domande:[{q:'"Solo una volta" — in che circostanze?',why:'Sposta il focus dalla frequenza al contesto.'}],cooc:[{c:'MC-007',r:'AMP'}],tipi:['omissione'],pattern:[],note:'',fonte:''},
+  {codice:'OM-005',etichetta:'Omissione di conseguenza',cat:'OM',subcat:'Omissione strutturale',def:'Descrizione di un\'azione senza menzionarne gli effetti noti o prevedibili.',ep:['"ho inviato il documento" (omettendo che conteneva dati riservati)'],en:['"ho inviato il documento, non sapevo cosa contenesse"'],peso:4,spec:2,operativo:'Per ogni azione: le conseguenze sono menzionate?',domande:[{q:'E poi cosa è successo dopo?',why:'Forza la narrazione delle conseguenze.'}],cooc:[{c:'OM-001',r:'AMP'},{c:'ID-003',r:'IMP'}],tipi:['omissione'],pattern:[],note:'',fonte:''},
+  {codice:'OM-006',etichetta:'Silenziamento per esitazione',cat:'OM',subcat:'Omissione prosodica',def:'Pausa o interruzione che segnala soppressione consapevole di un\'informazione.',ep:['frase interrotta: "l\'ho detto a... comunque"'],en:['pausa di elaborazione normale'],peso:3,spec:2,operativo:'Solo su trascrizioni verbali.',domande:[{q:'Stavi per dire qualcosa — cosa?',why:'Recupera l\'informazione soppressa.'}],cooc:[{c:'EV-005',r:'IMP'},{c:'CO-004',r:'AMP'}],tipi:['omissione'],pattern:[],note:'Non applicabile a testo scritto.',fonte:''},
+  {codice:'OM-007',etichetta:'Cambio di soggetto post-risposta',cat:'OM',subcat:'Omissione selettiva',def:'Spostamento immediato su nuovo argomento dopo risposta incompleta.',ep:['"sì, c\'ero — comunque, tornando a quello che dicevi prima..."'],en:['"rispondo e poi vorrei chiederti una cosa"'],peso:3,spec:2,operativo:'Registra ogni cambio di soggetto auto-indotto.',domande:[{q:'Aspetta — torniamo un momento a quello che hai detto.',why:'Blocca il cambio.'}],cooc:[{c:'EV-003',r:'AMP'},{c:'OM-003',r:'IMP'}],tipi:['omissione'],pattern:[],note:'',fonte:''},
+  {codice:'OM-008',etichetta:'Assenza dettagli sensoriali',cat:'OM',subcat:'Omissione qualitativa',def:'Il ricordo non contiene elementi visivi, uditivi, olfattivi o tattili.',ep:['"siamo andati al ristorante, abbiamo parlato, poi siamo tornati"'],en:['"il posto era rumoroso, mi ricordo l\'odore di fritto"'],peso:4,spec:3,operativo:'Reality Monitoring: <2 riferimenti sensoriali per 100 parole = segnale.',domande:[{q:'Com\'era fisicamente il posto?',why:'Forza la ricostruzione sensoriale.'}],cooc:[{c:'CO-007',r:'AMP'},{c:'MD-002',r:'IMP'}],tipi:['invenzione'],pattern:['PAT09'],note:'',fonte:'Johnson & Raye (1981)'},
+  {codice:'OM-009',etichetta:'Assenza di complicazioni narrative',cat:'OM',subcat:'Omissione qualitativa',def:'Il racconto va liscio dall\'inizio alla fine senza imprevisti.',ep:['"siamo arrivati, abbiamo fatto la riunione, siamo tornati"'],en:['"abbiamo avuto problemi a trovare parcheggio"'],peso:3,spec:2,operativo:'Cerca imprevisti, errori, auto-correzioni.',domande:[{q:'C\'è stato qualcosa che non ha funzionato?',why:'Apre lo spazio per complicazioni autentiche.'}],cooc:[{c:'MD-002',r:'AMP'},{c:'CO-001',r:'IMP'}],tipi:['invenzione'],pattern:['PAT09'],note:'',fonte:'Steller & Köhnken (1989)'},
+  {codice:'EV-001',etichetta:'Risposta tangenziale',cat:'EV',subcat:'Schivata diretta',def:'Risposta con un\'affermazione correlata ma che non risponde alla domanda.',ep:['D: "Eri lì?" R: "Conosco bene quella zona"'],en:['"non capisco cosa intendi"'],peso:3,spec:2,operativo:'Il marker si attiva quando il soggetto ha compreso la domanda.',domande:[{q:'Non ti ho chiesto se conosci la zona — eri lì?',why:'Riancora alla domanda.'}],cooc:[{c:'MD-007',r:'AMP'},{c:'EV-002',r:'AMP'}],tipi:['omissione','negazione'],pattern:['PAT13'],note:'',fonte:''},
+  {codice:'EV-002',etichetta:'Richiesta di ridefinizione',cat:'EV',subcat:'Dilazione',def:'Richiesta di chiarimento su una domanda chiara, per guadagnare tempo.',ep:['"cosa intendi esattamente per...?"'],en:['"puoi essere più preciso?" (domanda genuinamente ambigua)'],peso:2,spec:1,operativo:'Significativo quando ripetuto su domande già chiarite.',domande:[{q:'La domanda è chiara: [ripeti]. Hai una risposta?',why:'Mantiene la domanda.'}],cooc:[{c:'EV-003',r:'AMP'},{c:'MD-003',r:'AMP'}],tipi:['negazione'],pattern:['PAT06'],note:'',fonte:''},
+  {codice:'EV-003',etichetta:'Controdomanda come schivata',cat:'EV',subcat:'Schivata diretta',def:'Risposta a una domanda con una domanda, senza aver risposto.',ep:['D: "Perché hai fatto X?" R: "Perché me lo chiedi?"'],en:['"posso chiederti perché ti interessa?"'],peso:3,spec:2,operativo:'Ogni risposta con domanda a una domanda diretta è un segnale.',domande:[{q:'Ti risponderò — prima dimmi: [domanda originale].',why:'Mantiene la precedenza.'}],cooc:[{c:'MD-005',r:'AMP'},{c:'EM-004',r:'IMP'}],tipi:['negazione'],pattern:['PAT06'],note:'',fonte:''},
+  {codice:'EV-004',etichetta:'Surplus narrativo irrilevante',cat:'EV',subcat:'Dilazione',def:'Introduzione di dettagli non richiesti e non pertinenti.',ep:['"sì, ma prima devo spiegarti il contesto — tre anni fa..."'],en:['"ti do contesto per risponderti meglio"'],peso:2,spec:1,operativo:'Il marker si attiva su deviazioni selettive, non su stile prolisso abituale.',domande:[{q:'Grazie per il contesto — ora: [domanda originale].',why:'Recupera la domanda.'}],cooc:[{c:'MD-002',r:'IMP'},{c:'EV-005',r:'AMP'}],tipi:['omissione'],pattern:[],note:'',fonte:''},
+  {codice:'EV-005',etichetta:'Interruzione auto-indotta',cat:'EV',subcat:'Schivata diretta',def:'Il soggetto interrompe la propria risposta prima di completarla.',ep:['"stavo per dire... ma non importa"','"comunque, lasciamo perdere"'],en:['auto-correzione fattuale'],peso:4,spec:3,operativo:'Il soggetto ha iniziato a emettere l\'informazione.',domande:[{q:'Stavi per dire qualcosa — cosa?',why:'Recupera l\'informazione.'}],cooc:[{c:'OM-006',r:'AMP'},{c:'CO-004',r:'IMP'}],tipi:['omissione'],pattern:[],note:'',fonte:''},
+  {codice:'EV-006',etichetta:'Risposta per categorie',cat:'EV',subcat:'Generalizzazione evasiva',def:'Risposta con regola generale invece del fatto specifico richiesto.',ep:['D: "Cosa hai fatto quel giorno?" R: "Di solito vado in ufficio"'],en:['"non ricordo quel giorno, ma normalmente..."'],peso:3,spec:2,operativo:'Produce implicatura senza rispondere.',domande:[{q:'Non ti chiedo di solito — ti chiedo di quel giorno.',why:'Riancora al fatto.'}],cooc:[{c:'MD-007',r:'AMP'},{c:'EV-001',r:'AMP'}],tipi:['omissione','negazione'],pattern:['PAT13'],note:'',fonte:''},
+  {codice:'EV-007',etichetta:'Escalation emotiva come schivata',cat:'EV',subcat:'Schivata emotiva',def:'Reazione emotiva intensa in risposta a domanda neutra che blocca il proseguimento.',ep:['"non posso credere che tu mi stia chiedendo questo"'],en:['reazione a domanda genuinamente offensiva'],peso:4,spec:3,operativo:'Il marker si attiva quando l\'intensità è sproporzionata.',domande:[{q:'Capisco — ma ho ancora bisogno di una risposta.',why:'Mantiene la domanda.'}],cooc:[{c:'EM-001',r:'AMP'},{c:'EM-004',r:'AMP'}],tipi:['negazione'],pattern:['PAT06'],note:'',fonte:''},
+  {codice:'EV-008',etichetta:'Appello all\'autorità come schivata',cat:'EV',subcat:'Dilazione',def:'Deferimento a un\'autorità esterna per evitare di rispondere.',ep:['"dovrei consultare il mio avvocato"'],en:['"non ho le competenze tecniche"'],peso:2,spec:1,operativo:'Segnale debole da solo.',domande:[{q:'Su questo puoi rispondermi tu.',why:'Distingue limite legale da scelta evasiva.'}],cooc:[{c:'MD-005',r:'IMP'},{c:'ID-002',r:'AMP'}],tipi:['negazione'],pattern:[],note:'',fonte:''},
+  {codice:'EM-001',etichetta:'Appello alla colpa',cat:'EM',subcat:'Induzione affettiva',def:'Attivazione del senso di colpa dell\'interlocutore per deflettere la pressione.',ep:['"dopo tutto quello che ho fatto per te"','"mi deludi"'],en:['"sono deluso da questa situazione"'],peso:4,spec:3,operativo:'Particolarmente efficace in relazioni asimmetriche.',domande:[{q:'Sento che sei deluso — ma ho ancora bisogno di rispondere.',why:'Non viene deflesso dall\'emozione.'}],cooc:[{c:'EM-002',r:'AMP'},{c:'EV-007',r:'IMP'}],tipi:['negazione'],pattern:[],note:'',fonte:''},
+  {codice:'EM-002',etichetta:'Appello alla pietà',cat:'EM',subcat:'Induzione affettiva',def:'Presentazione della propria vulnerabilità per bloccare la pressione investigativa.',ep:['"stai capendo che questo mi sta distruggendo?"'],en:['"sono molto stressato"'],peso:3,spec:2,operativo:'Il marker si attiva quando la sofferenza è strumentale al blocco.',domande:[{q:'Vuoi una pausa prima di continuare?',why:'Offre via legittima senza cedere.'}],cooc:[{c:'EM-001',r:'AMP'},{c:'EV-007',r:'AMP'}],tipi:['negazione'],pattern:[],note:'',fonte:''},
+  {codice:'EM-003',etichetta:'Minaccia implicita',cat:'EM',subcat:'Coercizione',def:'Enunciazione di una conseguenza negativa come avvertimento velato.',ep:['"non so cosa potrebbe succedere se venisse fuori"'],en:['"questa situazione potrebbe avere conseguenze legali"'],peso:5,spec:3,operativo:'La costruzione impersonale è caratteristica.',domande:[{q:'Stai dicendo che ci sarebbero conseguenze — da parte di chi?',why:'Forza l\'esplicitazione.'}],cooc:[{c:'MC-009',r:'AMP'},{c:'EM-004',r:'AMP'}],tipi:['negazione'],pattern:[],note:'',fonte:''},
+  {codice:'EM-004',etichetta:'Vittimizzazione strategica',cat:'EM',subcat:'Ribaltamento',def:'Il soggetto si posiziona come vittima per invertire la dinamica di responsabilità.',ep:['"sono io quello che viene accusato ingiustamente"'],en:['"mi sento trattato ingiustamente, vorrei capire perché"'],peso:4,spec:3,operativo:'Spesso co-occorre con MC-004.',domande:[{q:'Capisco — ma la domanda rimane: [domanda].',why:'Non accetta il ribaltamento.'}],cooc:[{c:'MC-004',r:'AMP'},{c:'EV-007',r:'AMP'}],tipi:['negazione'],pattern:['PAT01'],note:'',fonte:''},
+  {codice:'EM-005',etichetta:'Appello alla relazione',cat:'EM',subcat:'Induzione affettiva',def:'Richiamo al legame personale per ottenere clemenza.',ep:['"dopo tutto quello che abbiamo passato insieme"'],en:['"tengo a te e per questo voglio essere onesto"'],peso:3,spec:2,operativo:'',domande:[{q:'Il nostro rapporto non cambia quello che devo chiederti.',why:'Separa relazione da necessità.'}],cooc:[{c:'EM-001',r:'AMP'},{c:'MC-009',r:'IMP'}],tipi:['negazione'],pattern:[],note:'',fonte:''},
+  {codice:'EM-006',etichetta:'Normalizzazione empatica strumentale',cat:'EM',subcat:'Induzione affettiva',def:'Dimostrazione di vicinanza emotiva come tecnica di abbassamento della guardia.',ep:['"capisco perfettamente come ti senti"'],en:['empatia autentica'],peso:2,spec:1,operativo:'Rilevante solo dove l\'empatia precede una richiesta.',domande:[],cooc:[{c:'MC-007',r:'AMP'}],tipi:['omissione'],pattern:[],note:'',fonte:''},
+  {codice:'EM-007',etichetta:'Proiezione emotiva',cat:'EM',subcat:'Ribaltamento',def:'Attribuzione all\'interlocutore di stati emotivi negativi per delegittimare le sue domande.',ep:['"lo fai perché sei arrabbiato con me"'],en:['"sembri turbato, stai bene?"'],peso:3,spec:2,operativo:'Sposta il focus dal contenuto della domanda allo stato emotivo di chi la pone.',domande:[{q:'Il mio stato emotivo non è rilevante — la domanda è: [domanda].',why:'Rifiuta la proiezione.'}],cooc:[{c:'EM-004',r:'AMP'},{c:'MC-004',r:'IMP'}],tipi:['negazione'],pattern:[],note:'',fonte:''},
+  {codice:'EM-008',etichetta:'Escalation di urgenza artificiale',cat:'EM',subcat:'Coercizione',def:'Creazione di una pressione temporale fittizia per impedire deliberazione lucida.',ep:['"devi decidere adesso"','"non c\'è tempo"'],en:['"la scadenza è domani"'],peso:4,spec:3,operativo:'Verifica se la scadenza è reale o costruita.',domande:[{q:'Perché è così urgente?',why:'Mette alla prova la realtà dell\'urgenza.'}],cooc:[{c:'EM-003',r:'AMP'},{c:'MC-005',r:'IMP'}],tipi:['negazione'],pattern:[],note:'',fonte:''},
+  {codice:'EM-009',etichetta:'Alternativa falsa emotiva',cat:'EM',subcat:'Coercizione',def:'Presentazione di sole due opzioni per forzare una scelta.',ep:['"o mi dici la verità o non possiamo continuare"'],en:['"ci sono due strade: X o Y"'],peso:4,spec:3,operativo:'Riduce lo spazio decisionale.',domande:[{q:'Ci sono altre opzioni oltre a queste due?',why:'Apre lo spazio.'}],cooc:[{c:'EM-003',r:'IMP'},{c:'MC-005',r:'AMP'}],tipi:['negazione'],pattern:[],note:'',fonte:''},
+  {codice:'ID-001',etichetta:'Dissociazione di ruolo',cat:'ID',subcat:'Distorsione identitaria',def:'Il soggetto separa la propria identità personale dal ruolo ricoperto durante gli eventi.',ep:['"come persona non l\'avrei mai fatto, ma in quel contesto ero un professionista"'],en:['"in quel ruolo dovevo fare cose che oggi non farei più"'],peso:4,spec:3,operativo:'',domande:[{q:'Eri tu quella persona — no?',why:'Collassa la distinzione.'}],cooc:[{c:'MC-004',r:'AMP'},{c:'ID-002',r:'IMP'}],tipi:['omissione'],pattern:['PAT01'],note:'',fonte:''},
+  {codice:'ID-002',etichetta:'Appello alla gerarchia',cat:'ID',subcat:'Delega di responsabilità',def:'Trasferimento della responsabilità a un superiore gerarchico.',ep:['"ho solo eseguito gli ordini"'],en:['"ho agito secondo le istruzioni, puoi verificare"'],peso:3,spec:2,operativo:'Il marker si attiva quando smentito dal livello reale di autonomia.',domande:[{q:'Avevi la possibilità di rifiutare?',why:'Verifica l\'assenza di autonomia.'}],cooc:[{c:'MC-003',r:'AMP'},{c:'EV-008',r:'AMP'}],tipi:['omissione'],pattern:[],note:'',fonte:''},
+  {codice:'ID-003',etichetta:'Identità positiva compensativa',cat:'ID',subcat:'Distorsione identitaria',def:'Enfasi su caratteristiche positive di sé in risposta a domande su comportamenti specifici.',ep:['"io sono una persona che ha sempre detto la verità"'],en:['"di solito sono preciso, ma in quel caso ho sbagliato"'],peso:3,spec:2,operativo:'Risposta al frame accusatorio piuttosto che al contenuto.',domande:[{q:'Ti conosco — dimmi del fatto specifico.',why:'Distingue difesa di carattere da risposta fattuale.'}],cooc:[{c:'MD-009',r:'AMP'}],tipi:['negazione'],pattern:['PAT11'],note:'',fonte:''},
+  {codice:'ID-004',etichetta:'Fluidità identitaria strumentale',cat:'ID',subcat:'Distorsione identitaria',def:'Adattamento della presentazione di sé al frame dell\'interlocutore.',ep:['si presenta come esperto con uno e profano con un altro'],en:['"dipende dal contesto mi comporto diversamente"'],peso:4,spec:3,operativo:'Rilevabile solo su trascrizioni multiple.',domande:[{q:'Hai detto a X che eri esperto — è così?',why:'Porta alla superficie l\'incoerenza.'}],cooc:[{c:'CO-005',r:'AMP'},{c:'MC-010',r:'IMP'}],tipi:['negazione'],pattern:[],note:'',fonte:''},
+  {codice:'ID-005',etichetta:'Negazione di intenzionalità',cat:'ID',subcat:'Delega di responsabilità',def:'Il soggetto ammette il fatto ma nega di averne avuto intenzione.',ep:['"non volevo che andasse così"'],en:['"ho sbagliato valutazione"'],peso:3,spec:2,operativo:'Ammissione con negazione dell\'intenzione = responsabilità ridotta.',domande:[{q:'Cosa ti aspettavi che sarebbe successo?',why:'Verifica la plausibilità del non-sapere.'}],cooc:[{c:'MC-004',r:'AMP'},{c:'OM-005',r:'IMP'}],tipi:['omissione'],pattern:[],note:'',fonte:''},
+  {codice:'ID-006',etichetta:'Rivendicazione di status epistemico',cat:'ID',subcat:'Delega di responsabilità',def:'Il soggetto afferma di non poter sapere o non aver avuto accesso alle informazioni.',ep:['"non potevo sapere"','"nessuno mi ha informato"'],en:['"non avevo accesso a quei dati, posso dimostrarlo"'],peso:3,spec:2,operativo:'Spesso con ID-002 per costruire frame di ignoranza strutturale.',domande:[{q:'Come mai tutti gli altri lo sapevano e tu no?',why:'Mette alla prova l\'ignoranza.'}],cooc:[{c:'OM-002',r:'IMP'},{c:'ID-002',r:'AMP'}],tipi:['omissione'],pattern:[],note:'',fonte:''},
+  {codice:'ID-007',etichetta:'Riduzione pronome IO',cat:'ID',subcat:'Dissociazione linguistica',def:'Uso diminuito della prima persona singolare in contesti ad alto carico.',ep:['"Si è deciso di procedere"','"È stato fatto così"'],en:['"Ho deciso io di farlo"'],peso:4,spec:3,operativo:'Calo >30% su domande critiche rispetto a neutre = segnale.',domande:[{q:'Chi ha deciso? Sei stato tu?',why:'Forza il nominare dell\'agente.'}],cooc:[{c:'MC-003',r:'AMP'},{c:'ID-001',r:'AMP'}],tipi:['omissione'],pattern:['PAT01','PAT08'],note:'',fonte:'Pennebaker (2011)'},
+  {codice:'ID-008',etichetta:'Shift pronominale noi→io',cat:'ID',subcat:'Dissociazione linguistica',def:'Passaggio improvviso da "noi" a "io" su fatti specifici.',ep:['"Abbiamo lavorato insieme. Io poi ho sistemato il file nel pomeriggio."'],en:['"abbiamo fatto X insieme, poi abbiamo deciso Y"'],peso:3,spec:2,operativo:'Mappa il pronome per ogni evento. Le discontinuità sono i punti di analisi.',domande:[{q:'In quel momento eri solo o con altri?',why:'Forza la chiarezza del soggetto agente.'}],cooc:[{c:'ID-007',r:'AMP'},{c:'CO-005',r:'IMP'}],tipi:['omissione'],pattern:['PAT01'],note:'',fonte:'Pennebaker (2011)'},
+  {codice:'ID-009',etichetta:'Racconto in terza persona',cat:'ID',subcat:'Dissociazione linguistica',def:'Il soggetto narra sé stesso come personaggio esterno.',ep:['"Lui — cioè io — è arrivato lì verso le tre"'],en:['"mi ricordo che ero..."'],peso:4,spec:3,operativo:'Ogni riferimento a sé in 3ª persona = distanza psicologica.',domande:[{q:'Stai parlando di te?',why:'Forza il ritorno alla prima persona.'}],cooc:[{c:'ID-007',r:'AMP'},{c:'MC-004',r:'IMP'}],tipi:['omissione'],pattern:['PAT01','PAT08'],note:'',fonte:'Pennebaker (2011)'},
+  {codice:'CO-001',etichetta:'Contraddizione intra-sessione',cat:'CO',subcat:'Incongruenza fattuale',def:'Il soggetto afferma X e poi non-X nella stessa sessione senza correggersi.',ep:['"non l\'ho visto quel giorno" / poi / "quando l\'ho visto quel pomeriggio"'],en:['auto-correzione esplicita'],peso:5,spec:3,operativo:'Richiede tracciamento sistematico delle affermazioni.',domande:[{q:'Prima hai detto X, ora dici Y — qual è la versione corretta?',why:'Porta alla superficie la contraddizione.'}],cooc:[{c:'MD-001',r:'AMP'},{c:'EV-005',r:'IMP'}],tipi:['negazione'],pattern:['PAT12'],note:'Uno dei marker più forti.',fonte:'Vrij (2008)'},
+  {codice:'CO-002',etichetta:'Contraddizione inter-sessione',cat:'CO',subcat:'Incongruenza fattuale',def:'Le affermazioni differiscono significativamente tra sessioni distinte.',ep:['narrazione A in sessione 1 vs B in sessione 2'],en:['variazione in dettagli periferici (deterioramento mnemonico normale)'],peso:5,spec:3,operativo:'Il marker si attiva su elementi centrali.',domande:[{q:'In precedenza hai detto X — oggi dici Y. Come mai?',why:'Presenta la contraddizione.'}],cooc:[{c:'CO-001',r:'AMP'},{c:'MD-001',r:'AMP'}],tipi:['negazione'],pattern:['PAT12'],note:'',fonte:''},
+  {codice:'CO-003',etichetta:'Incongruenza emotiva',cat:'CO',subcat:'Incongruenza affettiva',def:'Il tono emotivo è incongruente con la gravità dell\'evento.',ep:['tono allegro nella descrizione di eventi traumatici'],en:['controllo emotivo come stile dichiarato'],peso:3,spec:2,operativo:'Richiede baseline emotiva. Non usare senza calibrazione.',domande:[{q:'Come ti sei sentito in quel momento?',why:'Forza l\'inserimento emotivo.'}],cooc:[{c:'CO-004',r:'AMP'}],tipi:['invenzione'],pattern:[],note:'La dissociazione da trauma non è indicativa di inganno.',fonte:''},
+  {codice:'CO-004',etichetta:'Incongruenza verbale-paraverbale',cat:'CO',subcat:'Incongruenza affettiva',def:'Contenuto verbale e tono vocale si contraddicono.',ep:['certezza verbale con tono esitante'],en:['variazione prosodica retorica'],peso:4,spec:3,operativo:'Solo su materiale verbale.',domande:[{q:'Sembra che ci sia qualcosa che ti pesa.',why:'Apre spazio senza accusare.'}],cooc:[{c:'CO-003',r:'AMP'}],tipi:['invenzione'],pattern:[],note:'Inapplicabile a testo scritto.',fonte:'Ekman (1985)'},
+  {codice:'CO-005',etichetta:'Incongruenza identitaria trasversale',cat:'CO',subcat:'Incongruenza identitaria',def:'Il soggetto si descrive in modi incompatibili in punti diversi.',ep:['si descrive come cauto, poi ammette comportamenti impulsivi'],en:['"prima ero così, ora sono diverso"'],peso:3,spec:2,operativo:'Più significativo senza narrativa di cambiamento.',domande:[{q:'Prima hai detto che sei cauto — ma quello che hai descritto non era cauto.',why:'Porta alla superficie l\'incoerenza.'}],cooc:[{c:'ID-004',r:'AMP'},{c:'CO-001',r:'IMP'}],tipi:['negazione'],pattern:[],note:'',fonte:''},
+  {codice:'CO-006',etichetta:'Incongruenza causale',cat:'CO',subcat:'Incongruenza fattuale',def:'La sequenza causale è incoerente: effetti prima delle cause.',ep:['"ho deciso di partire dopo che l\'avevo già prenotato"'],en:['motivazioni articolate e coerenti'],peso:4,spec:3,operativo:'Indica narrazione costruita a posteriori.',domande:[{q:'Hai detto che hai deciso dopo — ma l\'avevi già prenotato prima.',why:'Esplicita l\'incoerenza causale.'}],cooc:[{c:'CO-001',r:'AMP'},{c:'MD-002',r:'IMP'}],tipi:['invenzione'],pattern:['PAT02'],note:'',fonte:''},
+  {codice:'CO-007',etichetta:'Selettività mnemonica sospetta',cat:'CO',subcat:'Incongruenza fattuale',def:'Ricordi precisi su elementi periferici ma vuoti sistematici sugli elementi centrali.',ep:['ricorda il colore della macchina ma non dove andava'],en:['"ricordo alcuni dettagli meglio di altri"'],peso:4,spec:3,operativo:'I vuoti corrispondono ai nodi critici?',domande:[{q:'Riesci a ricordare altri dettagli di quel pomeriggio?',why:'Sonda l\'estensione del vuoto.'}],cooc:[{c:'MD-003',r:'AMP'},{c:'OM-002',r:'IMP'}],tipi:['omissione'],pattern:[],note:'',fonte:'Loftus (1979)'},
+  {codice:'CO-008',etichetta:'Sapere inatteso',cat:'CO',subcat:'Incongruenza fattuale',def:'Il soggetto conosce dettagli che non dovrebbe conoscere se la sua versione fosse vera.',ep:['"Non ero lì. So solo che hanno usato la porta sul retro perché quella principale era bloccata."'],en:['"me l\'ha detto X"'],peso:5,spec:3,operativo:'Confronta ciò che afferma di sapere con ciò che afferma di non aver visto.',domande:[{q:'Come sai della porta sul retro se non eri lì?',why:'Esplicita la contraddizione.'}],cooc:[{c:'MD-001',r:'AMP'},{c:'OM-005',r:'AMP'}],tipi:['omissione','negazione'],pattern:['PAT10'],note:'Specificità molto alta.',fonte:'Vrij (2008)'}
+];
+</script>
+
+<script>
+// ============================================================
+// SCAN ENGINE
+// ============================================================
+var SCAN_PATTERNS = [
+  {code:'ID-007', patterns:[/\b(si è deciso|si è fatto|è stato fatto|è stato detto|è stato deciso|viene fatto|veniva fatto)\b/gi], weight:4},
+  {code:'MC-003', patterns:[/\b(sono state prese|sono stati commessi|è stato deciso|è stata presa|vengono presi)\b/gi], weight:4},
+  {code:'MC-004', patterns:[/\b(mi hai messo|le circostanze|è stato il sistema|mi ci ha portato|non ho avuto scelta)\b/gi], weight:4},
+  {code:'MD-003', patterns:[/\b(mi sembra|credo di|non sono sicuro|forse era|potrebbe essere|non ricordo bene|se non sbaglio)\b/gi], weight:3},
+  {code:'MD-004', patterns:[/\b(assolutamente no|mai e poi mai|in nessun modo|vi giuro|te lo giuro|te lo prometto|sulla mia vita)\b/gi], weight:4},
+  {code:'MD-009', patterns:[/\b(non sono il tipo|non sono una persona che|io non farei mai|non è da me|non sono fatto così)\b/gi], weight:4},
+  {code:'MD-010', patterns:[/\b(non ho mai aggredito|non ho mai rubato|non ho mai mentito|non ho mai violato)\b/gi], weight:3},
+  {code:'MD-011', patterns:[/\b(vi giuro|giuro su|sulla vita dei|te lo prometto|sono completamente onesto|sono assolutamente onesto)\b/gi], weight:3},
+  {code:'MD-012', patterns:[/\b(non ho mai violato|ho sempre rispettato|sono sempre stato|nella mia vita ho sempre)\b/gi], weight:3},
+  {code:'OM-001', patterns:[/\b(la decisione è arrivata|qualcuno ha deciso|si è deciso|è stato stabilito che)\b/gi], weight:4},
+  {code:'OM-008', patterns:[/(?:siamo andati|sono andato|abbiamo fatto|ho fatto)(?:[^.!?]*?)(?:poi|e poi|dopo|quindi)(?:[^.!?]*?)(?:siamo tornati|sono tornato|siamo usciti|sono uscito)/gi], weight:3},
+  {code:'EV-003', patterns:[/perché me lo (chiedi|stai chiedendo)|cosa intendi con|che senso ha questa domanda|non capisco perché mi chiedi/gi], weight:3},
+  {code:'MC-005', patterns:[/\b(quando torneremo|dopo che avrai|come sai già|come saprai|ovviamente|naturalmente tu sai)\b/gi], weight:3},
+  {code:'MC-007', patterns:[/\b(tutti lo fanno|è normale|è routine|chiunque avrebbe|è prassi comune|lo fa chiunque)\b/gi], weight:3},
+  {code:'MC-009', patterns:[/\b(lascia perdere quello che dicono|non ti fidare di|questo è tra noi|non parlare con|non dirlo a nessuno)\b/gi], weight:5},
+  {code:'CO-008', patterns:[/\b(non ero (lì|presente|là))[^.!?]*\b(so che|so solo che|so però che|ma so che)\b/gi], weight:5},
+  {code:'ID-009', patterns:[/\b(lui cioè io|lei cioè io|quella persona ero io|intendo me)\b/gi], weight:4},
+  {code:'EM-003', patterns:[/\b(sarebbe un peccato|spero che non si arrivi|non so cosa potrebbe succedere se|potrebbe andare storto)\b/gi], weight:5},
+  {code:'EM-008', patterns:[/\b(devi decidere adesso|non c'è tempo per|subito o mai|ora o mai più|è urgente decidere)\b/gi], weight:4},
+  {code:'EV-005', patterns:[/\b(lasciamo perdere|non è importante|comunque|non mi ricordo dove stavo)\b[^.]*\.\.\./gi], weight:3},
+];
+
+function runScan(){
+  var text = document.getElementById('scanText').value.trim();
+  if(!text){return;}
+  var hits = [];
+  SCAN_PATTERNS.forEach(function(sp){
+    var allMatches = [];
+    sp.patterns.forEach(function(re){
+      re.lastIndex=0;
+      var m;
+      while((m=re.exec(text))!==null){
+        allMatches.push(m[0]);
+      }
+    });
+    if(allMatches.length>0){
+      var dbEntry = DB.find(function(d){return d.codice===sp.code;});
+      hits.push({code:sp.code,matches:allMatches,entry:dbEntry,weight:sp.weight});
+    }
+  });
+  S.scanHits = hits;
+  var badge = document.getElementById('scan-badge');
+  if(hits.length>0){badge.style.display='inline';badge.textContent=hits.length;}
+  else{badge.style.display='none';}
+  renderScanResults(hits);
+}
+
+function renderScanResults(hits){
+  var el = document.getElementById('scanResults');
+  if(!hits.length){
+    el.style.display='block';
+    el.innerHTML='<div style="font-size:11px;color:var(--text3);padding:20px;text-align:center;">Nessun marker rilevato automaticamente.<br>Procedi con analisi manuale in Sessione → F3.</div>';
+    return;
+  }
+  var html='<div class="sr-header"><span class="sr-title">Marker rilevati</span><span class="sr-count">'+hits.length+'</span></div>';
+  hits.forEach(function(h){
+    var cc = h.entry?CAT_COL[h.entry.cat]:'#888';
+    var pc = 'var(--p'+(h.weight)+'c)';
+    html+='<div class="scan-hit-card" onclick="scanCardClick(\''+h.code+'\')" id="shc-'+h.code+'">'
+      +'<div class="sh-top">'
+      +'<span class="sh-code">'+h.code+'</span>'
+      +'<span class="sh-name">'+(h.entry?h.entry.etichetta:h.code)+'</span>'
+      +'<span class="sh-cat" style="background:'+cc+'22;color:'+cc+'">'+(h.entry?h.entry.cat:'')+'</span>'
+      +'<span class="sh-peso" style="color:'+pc+'">P'+h.weight+'</span>'
+      +'</div>'
+      +'<div class="sh-evidence">«'+esc(h.matches.slice(0,2).join('» · «'))+'»</div>'
+      +'</div>';
+  });
+  html+='<button class="scan-apply-btn" onclick="applyHitsToSession()">→ Applica alla sessione (F3)</button>';
+  el.style.display='block';
+  el.innerHTML=html;
+}
+
+function scanCardClick(code){
+  dbHighlight=code;
+  setTab('db');
+  dbOpenSet.add(code);
+  renderDb();
+  setTimeout(function(){
+    var el=document.getElementById('dv-'+code);
+    if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+  },100);
+}
+
+function applyHitsToSession(){
+  S.scanHits.forEach(function(h){
+    var found = MKR_SESS.find(function(m){return m.id===h.code;});
+    if(found) S.markers.add(h.code);
+  });
+  setTab('sess');
+  cp=2;
+  renderSess();
+}
+
+// ============================================================
+// TAB NAVIGATION
+// ============================================================
+function setTab(t){
+  activeTab=t;
+  ['sess','scan','db'].forEach(function(id){
+    document.getElementById('tab-'+id).classList.toggle('active',id===t);
+    document.getElementById('panel-'+id).classList.toggle('active',id===t);
+  });
+  document.getElementById('bottomNav').style.display = t==='sess'?'flex':'none';
+  if(t==='sess') renderSess();
+  if(t==='db') renderDb();
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+function toggleTimer(){
+  if(tRun){clearInterval(tInt);tRun=false;document.getElementById('timerBtn').textContent='Start';document.getElementById('timerBtn').classList.remove('run');}
+  else{tRun=true;tInt=setInterval(function(){tSec++;var m=String(Math.floor(tSec/60)).padStart(2,'0'),s=String(tSec%60).padStart(2,'0');document.getElementById('timerDisp').textContent=m+':'+s;},1000);document.getElementById('timerBtn').textContent='Stop';document.getElementById('timerBtn').classList.add('run');}
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function goPhase(n){cp=Math.max(0,Math.min(6,n));renderSess();window.scrollTo(0,0);}
+function setToggle(f,v){S.bl[f]=v;renderSessContent();}
+function toggleGap(id){S.gaps[id]=!S.gaps[id];renderSessContent();}
+function setGapNote(id,v){S.gapNotes[id]=v;}
+function toggleMarker(id){S.markers.has(id)?S.markers.delete(id):S.markers.add(id);renderSessContent();}
+function setTipo(t){S.tipo=S.tipo===t?null:t;renderSessContent();}
+function setIdentita(v){S.identita=S.identita===v?null:v;renderSessContent();}
+function toggleTool(id){S.toolsUsed.has(id)?S.toolsUsed.delete(id):S.toolsUsed.add(id);renderSessContent();}
+function addContra(){var el=document.getElementById('ctIn');if(!el||!el.value.trim())return;S.ct.push(el.value.trim());el.value='';renderSessContent();}
+function removeContra(i){S.ct.splice(i,1);renderSessContent();}
+function openDb(code){dbHighlight=code;dbOpenSet.add(code);setTab('db');setTimeout(function(){var el=document.getElementById('dv-'+code);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},150);}
+
+// ============================================================
+// SESSIONE RENDER
+// ============================================================
+function renderSess(){
+  var pb='';
+  PH.forEach(function(p,i){
+    var col=p.col;
+    pb+='<div class="pb-item'+(i===cp?' active':'')+(i<cp?' done':'')+'" onclick="goPhase('+i+')" style="'+(i===cp?'border-top:2px solid '+col:'border-top:2px solid transparent')+'">'
+      +'<div class="pb-num" style="color:'+(i<cp?'var(--p3c)':(i===cp?col:'var(--text3))'))+'>'+(i<cp?'✓':i+1)+'</div>'
+      +'<div class="pb-name">'+(i===cp?'<span style="color:var(--bright)">'+p.n+'</span>':p.n)+'</div>'
+      +'</div>';
+  });
+  document.getElementById('phaseBar').innerHTML=pb;
+  renderSessContent();
+  var bn='';
+  bn+=(cp>0?'<button class="bn-btn" onclick="goPhase('+(cp-1)+')">← Indietro</button>':'<button class="bn-btn" disabled>← Indietro</button>');
+  bn+=(cp<6?'<button class="bn-btn primary" onclick="goPhase('+(cp+1)+')">Avanza →</button>':'<button class="bn-btn primary" onclick="exportSession()">Esporta</button>');
+  document.getElementById('bottomNav').innerHTML=bn;
+  document.getElementById('bottomNav').style.display='flex';
+}
+
+function renderSessContent(){
+  var p=PH[cp];
+  var html='<div class="ph-card" style="background:'+p.col+'0d;border-color:'+p.col+'33">'
+    +'<div class="ph-eye" style="color:'+p.col+'">Fase '+(cp+1)+' / 7</div>'
+    +'<div class="ph-title">'+p.n+'</div>'
+    +'<div class="ph-sub">'+p.sub+'</div>'
+    +'<span class="ph-pill" style="color:'+p.col+'">⏱ '+p.du+'</span>'
+    +'</div>';
+  if(cp===0)html+=rF1();
+  else if(cp===1)html+=rF2();
+  else if(cp===2)html+=rF3();
+  else if(cp===3)html+=rF4();
+  else if(cp===4)html+=rF5();
+  else if(cp===5)html+=rF6();
+  else html+=rF7();
+  document.getElementById('sessContent').innerHTML=html;
+}
+
+function rF1(){
+  var h='<div class="slbl">Profilo linguistico baseline</div><div class="toggle-grid">';
+  BL.forEach(function(f){
+    h+='<div class="toggle-row"><div class="tr-label">'+f.label+'</div>'
+      +'<div class="tr-toggle">'
+      +'<button class="tt-opt'+(S.bl[f.id]===f.a?' sel':'')+'" onclick="setToggle(\''+f.id+'\',\''+f.a+'\')">'+f.a+'</button>'
+      +'<button class="tt-opt'+(S.bl[f.id]===f.b?' sel':'')+'" onclick="setToggle(\''+f.id+'\',\''+f.b+'\')">'+f.b+'</button>'
+      +'</div></div>';
+  });
+  h+='</div><div class="info-box"><strong>Regola:</strong> Superficie neutra. Nessun accordo o disaccordo visibile.</div>';
+  return h;
+}
+
+function rF2(){
+  var h='<div class="slbl">Gap rilevati</div><div class="gap-list">';
+  GAPS.forEach(function(g){
+    var on=S.gaps[g.id];
+    h+='<div class="gap-item'+(on?' on':'')+'" onclick="toggleGap(\''+g.id+'\')">'
+      +'<div class="gi-row"><div class="gi-left"><div class="gi-name">'+g.name+'</div><div class="gi-desc">'+g.desc+'</div></div>'
+      +'<div class="gi-check">'+(on?'✓':'')+'</div></div>'
+      +(on?'<div class="gap-note" onclick="event.stopPropagation()"><input placeholder="Nota..." value="'+esc(S.gapNotes[g.id])+'" oninput="setGapNote(\''+g.id+'\',this.value)"/></div>':'')
+      +'</div>';
+  });
+  h+='</div><div class="info-box"><strong>Regola:</strong> Non interrompere. Se si ferma, dì solo "Continua."</div>';
+  return h;
+}
+
+function rF3(){
+  var scanCount = S.scanHits.length;
+  var h='';
+  if(scanCount>0){
+    h+='<div class="info-box" style="margin-bottom:10px">⚡ <strong>'+scanCount+' marker</strong> rilevati da ANALISI automatica — pre-flaggati in arancione.</div>';
+  }
+  h+='<div class="slbl">Marker · flag manuale · DB per scheda</div><div class="marker-list">';
+  MKR_SESS.forEach(function(m){
+    var on=S.markers.has(m.id);
+    var isScanHit=S.scanHits.some(function(sh){return sh.code===m.id;});
+    var dots=[1,2,3].map(function(i){return'<div class="mk-dot'+(i<=m.sp?' on':'')+'"></div>';}).join('');
+    h+='<div class="mk-item'+(on?' on':'')+(isScanHit&&!on?' scan-hit':'')+'">'
+      +'<div class="mk-left" onclick="toggleMarker(\''+m.id+'\')">'
+      +'<div class="mk-check">'+(on?'✓':'')+'</div>'
+      +'<div><div class="mk-code">'+m.id+' <span class="mk-dots">'+dots+'</span></div><div class="mk-name">'+m.name+'</div></div>'
+      +'</div>'
+      +'<button class="mk-db-btn" onclick="openDb(\''+m.id+'\')">DB ▸</button>'
+      +'</div>';
+  });
+  h+='</div>';
+  if(S.markers.size>0)h+='<div class="slbl">'+S.markers.size+' / '+MKR_SESS.length+' flaggati</div>';
+  return h;
+}
+
+function rF4(){
+  var h='<div class="slbl">Tipo narrativo</div><div class="tipo-grid">';
+  [{id:'omissione',n:'Omissione',s:'storia incompleta',c:'sel-om'},
+   {id:'negazione',n:'Negazione',s:'affermazioni false',c:'sel-ne'},
+   {id:'invenzione',n:'Invenzione',s:'evento costruito',c:'sel-in'}
+  ].forEach(function(t){
+    h+='<div class="tipo-btn'+(S.tipo===t.id?' '+t.c:'')+'" onclick="setTipo(\''+t.id+'\')">'
+      +'<div class="tb-name">'+t.n+'</div><div class="tb-sub">'+t.s+'</div></div>';
+  });
+  h+='</div>';
+  if(S.tipo&&TOOLS[S.tipo]){
+    h+='<div class="slbl">Tool — '+S.tipo+'</div><div class="tool-list">';
+    TOOLS[S.tipo].forEach(function(t){
+      var used=S.toolsUsed.has(t.id);
+      h+='<div class="tool-item'+(used?' used':'')+'">'
+        +'<div style="flex:1"><div class="ti-q">'+esc(t.q)+'</div><div class="ti-why">'+esc(t.why)+'</div></div>'
+        +'<button class="ti-use'+(used?' done':'')+'" onclick="toggleTool(\''+t.id+'\')">'+(used?'✓':'usa')+'</button>'
+        +'</div>';
+    });
+    h+='</div>';
+  } else {
+    h+='<div class="info-box">Seleziona il tipo narrativo per vedere i tool.</div>';
+  }
+  return h;
+}
+
+function rF5(){
+  var h='<div class="slbl">Classificazione</div><div class="id-grid">';
+  h+='<div class="id-btn'+(S.identita==='fluida'?' sel-fl':'')+'" onclick="setIdentita(\'fluida\')">'
+    +'<div class="id-icon">🌊</div><div class="id-name fl">Fluida</div>'
+    +'<div class="id-desc">Sé contestuale. Mente per utilità. Pronomi vaghi, hedging, omissione.</div></div>';
+  h+='<div class="id-btn'+(S.identita==='rigida'?' sel-ri':'')+'" onclick="setIdentita(\'rigida\')">'
+    +'<div class="id-icon">🧱</div><div class="id-name ri">Rigida</div>'
+    +'<div class="id-desc">Sé fisso da proteggere. Mente per coerenza. IO forte, negazione diretta.</div></div>';
+  h+='</div>';
+  if(S.identita){
+    var st=STRAT[S.identita];
+    h+='<div class="id-strat '+st.cls+'"><div class="id-strat-lbl '+st.cls+'">'+st.lbl+'</div><div class="id-strat-text">'+st.text+'</div></div>';
+    h+='<div class="slbl">Marker attesi — confermati in F3</div><div class="tag-row">';
+    ATTESI[S.identita].forEach(function(id){
+      var ok=S.markers.has(id);
+      h+='<span class="tag'+(ok?' hit':'')+'">'+id+(ok?' ✓':'')+'</span>';
+    });
+    h+='</div>';
+    var found=ATTESI[S.identita].filter(function(id){return S.markers.has(id);});
+    if(!found.length)h+='<div class="info-box" style="margin-top:8px">Nessun marker atteso confermato. Verifica la classificazione.</div>';
+  }
+  return h;
+}
+
+function rF6(){
+  var formula=S.identita==='rigida'
+    ?'«Prima hai detto [X]. Tu stesso hai descritto [Y]. Come può essere vero entrambe?»'
+    :S.identita==='fluida'
+    ?'«Alle [ora A] hai detto [X]. Alle [ora B] hai detto [Y]. Quale delle due vale?»'
+    :'«Prima hai detto [X], poi hai detto [Y]. Aiutami a capire come si tengono insieme.»';
+  var h='<div class="slbl">Formula di contenimento</div>'
+    +'<div class="formula-box"><div class="fb-lbl">'+(S.identita||'neutro')+'</div><div class="fb-text">'+formula+'</div></div>';
+  h+='<div class="slbl">Contraddizioni</div>';
+  if(S.ct.length){
+    h+='<div class="contra-list">';
+    S.ct.forEach(function(c,i){
+      h+='<div class="ct-item"><div class="ct-num">'+(i+1)+'</div>'
+        +'<div class="ct-text">'+esc(c)+'</div>'
+        +'<div class="ct-del" onclick="removeContra('+i+')">✕</div></div>';
+    });
+    h+='</div>';
+  } else {
+    h+='<div class="info-box">Nessuna contraddizione ancora.</div>';
+  }
+  h+='<div class="ct-add-row"><input class="ct-input" id="ctIn" placeholder="es. nega X ma conosce dettaglio Y" onkeydown="if(event.key===\'Enter\')addContra()"/>'
+    +'<button class="ct-add-btn" onclick="addContra()">+ Add</button></div>'
+    +'<div class="info-box" style="margin-top:10px"><strong>Regola:</strong> Una contraddizione alla volta. Silenzio dopo ognuna.</div>';
+  return h;
+}
+
+function rF7(){
+  var flagged=S.markers.size;
+  var gapCount=Object.values(S.gaps).filter(Boolean).length;
+  var ctCount=S.ct.length;
+  var ii=Math.round((flagged/MKR_SESS.length)*70+(gapCount/4)*20+Math.min(ctCount/3,1)*10);
+  ii=Math.min(100,ii);
+  var band,col;
+  if(ii<=25){band='Coerenza';col='#50d090';}
+  else if(ii<=50){band='Inconsistenza lieve';col='#f0b040';}
+  else if(ii<=75){band='Inconsistenza significativa';col='#f07030';}
+  else{band='Pattern intenso';col='var(--accent)';}
+  var h='<div class="ii-block">'
+    +'<div class="ii-label">Indice Inconsistenza</div>'
+    +'<div class="ii-num">'+ii+'</div>'
+    +'<div class="ii-bar-wrap"><div class="ii-bar-fill" style="width:'+ii+'%;background:'+col+'"></div></div>'
+    +'<div class="ii-band" style="color:'+col+'">'+band+'</div>'
+    +'</div>';
+  h+='<div class="summary-grid">'
+    +'<div class="sg-cell"><div class="sg-val">'+flagged+'</div><div class="sg-lbl">Marker</div></div>'
+    +'<div class="sg-cell"><div class="sg-val">'+gapCount+'</div><div class="sg-lbl">Gap</div></div>'
+    +'<div class="sg-cell"><div class="sg-val">'+ctCount+'</div><div class="sg-lbl">Contraddizioni</div></div>'
+    +'</div>';
+  if(S.identita){
+    var idCol=S.identita==='rigida'?'var(--f4)':'var(--f5)';
+    h+='<div class="verdict-box" style="border-color:'+idCol+';background:'+idCol+'11">'
+      +'<div class="vb-label" style="color:'+idCol+'">Identità '+S.identita+'</div>'
+      +'<div class="vb-text">'+(S.identita==='rigida'?'Leva identitaria':'Ancoraggio temporale')+'</div>'
+      +'</div>';
+  }
+  if(S.scanHits.length>0){
+    h+='<div style="margin-bottom:8px"><div class="slbl">Marker da analisi automatica</div>';
+    S.scanHits.forEach(function(sh){
+      var cc=sh.entry?CAT_COL[sh.entry.cat]:'#888';
+      h+='<span class="tag" style="border-color:'+cc+'44;color:'+cc+';margin:2px">'+sh.code+'</span>';
+    });
+    h+='</div>';
+  }
+  h+='<button class="export-btn" onclick="exportSession()">Esporta sessione JSON</button>';
+  return h;
+}
+
+function exportSession(){
+  var data={meta:{ts:new Date().toISOString(),sec:tSec,metodo:'CONGRUENCE v1.0'},
+    baseline:S.bl,
+    gaps:{flagged:Object.keys(S.gaps).filter(function(k){return S.gaps[k];}),note:S.gapNotes},
+    markers:[...S.markers],tipo:S.tipo,toolsUsed:[...S.toolsUsed],
+    identita:S.identita,contraddizioni:S.ct,
+    scanHits:S.scanHits.map(function(h){return h.code;})};
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download='congruence_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+}
+
+// ============================================================
+// DATABASE RENDER
+// ============================================================
+function dbOnSearch(v){dbSearchQ=v.toLowerCase().trim();renderDb();}
+function dbClear(){dbSearchQ='';document.getElementById('dbSearch').value='';renderDb();}
+
+function dbFiltered(){
+  return DB.filter(function(v){
+    if(dbActiveCat!=='ALL'&&v.cat!==dbActiveCat)return false;
+    if(!dbActivePesi.has(v.peso))return false;
+    if(dbSearchQ){
+      var s=dbSearchQ;
+      return [v.codice,v.etichetta,v.def,v.subcat,v.operativo||'',v.note||'',v.fonte||'',
+        (v.ep||[]).join(' '),(v.en||[]).join(' ')].join(' ').toLowerCase().indexOf(s)>=0;
+    }
+    return true;
+  });
+}
+
+function dbHl(t){
+  if(!dbSearchQ)return esc(t);
+  var re=new RegExp('('+dbSearchQ.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  return esc(t).replace(re,'<mark>$1</mark>');
+}
+
+function renderDb(){
+  var pills='<button class="db-pill'+(dbActiveCat==='ALL'?' active':'')+'" onclick="dbSetCat(\'ALL\')">Tutte</button>';
+  ['MC','MD','OM','EV','EM','ID','CO'].forEach(function(c){
+    var col=CAT_COL[c];
+    pills+='<button class="db-pill'+(dbActiveCat===c?' active':'')+'" style="'+(dbActiveCat===c?'':'color:'+col+';border-color:'+col+'44')+'" onclick="dbSetCat(\''+c+'\')">'+c+'</button>';
+  });
+  document.getElementById('dbPills').innerHTML=pills;
+
+  var pesoH='';
+  [1,2,3,4,5].forEach(function(p){
+    var on=dbActivePesi.has(p);
+    pesoH+='<button class="db-pb'+(on?' p'+p:'')+'" onclick="dbToggleP('+p+')">P'+p+'</button>';
+  });
+  document.getElementById('dbPesoRow').innerHTML=pesoH;
+
+  var list=dbFiltered();
+  var html='';
+  list.forEach(function(v){
+    var o=dbOpenSet.has(v.codice);
+    var isHL=dbHighlight===v.codice;
+    var cc=CAT_COL[v.cat]||'#888';
+    var dots=[1,2,3].map(function(i){return'<div class="db-sdot'+(i<=v.spec?' on':'')+'"></div>';}).join('');
+    var h='<div class="db-voce'+(o?' open':'')+(isHL?' highlight':'')+'" id="dv-'+v.codice+'" onclick="dbToggle(\''+v.codice+'\')">'
+      +'<div class="dv-head">'
+      +'<div class="dv-left">'
+      +'<div class="dv-code"><span style="color:'+cc+'">'+v.codice+'</span><span style="font-size:8px;color:var(--text3)">'+v.subcat+'</span></div>'
+      +'<div class="dv-eti">'+dbHl(v.etichetta)+'</div>'
+      +'<div class="dv-prev">'+dbHl(v.def.substring(0,75))+(v.def.length>75?'…':'')+'</div>'
+      +'</div>'
+      +'<div class="dv-right">'
+      +'<span class="db-cat-badge" style="background:'+cc+'22;color:'+cc+'">'+v.cat+'</span>'
+      +'<span class="db-peso p'+v.peso+'">P'+v.peso+'</span>'
+      +'<div class="db-spec">'+dots+'</div>'
+      +'</div>'
+      +'</div>';
+    if(o){
+      var coocH=(v.cooc||[]).map(function(c){return'<span class="dv-cooc" onclick="dbJumpTo(\''+c.c+'\',event)">'+c.c+'<span class="dv-rel '+c.r+'">'+c.r+'</span></span>';}).join('');
+      var patH=(v.pattern||[]).filter(function(p){return PAT_META[p];}).map(function(p){var pm=PAT_META[p];var col2=TIPO_COL[pm.tipo]||'#888';return'<span class="dv-pat" style="background:'+col2+'22;color:'+col2+';border-color:'+col2+'44">'+p+'·'+pm.name+'</span>';}).join('');
+      var tipiH=(v.tipi||[]).map(function(t){return'<span class="dv-tipo tipo-'+t.substring(0,3)+'">'+t+'</span>';}).join('');
+      var epH=(v.ep||[]).map(function(e){return'• <span class="dv-ep">'+dbHl(e)+'</span>';}).join('<br>');
+      var enH=(v.en||[]).map(function(e){return'• <span class="dv-en">'+dbHl(e)+'</span>';}).join('<br>');
+      var domH=(v.domande||[]).map(function(d){return'<div class="dv-q-item"><div class="dv-q-text">'+dbHl(d.q)+'</div><div class="dv-q-why">'+dbHl(d.why)+'</div></div>';}).join('');
+      h+='<div class="dv-body">'
+        +'<div class="dv-field full"><div class="dv-fl">Definizione</div><div class="dv-fv">'+dbHl(v.def)+'</div></div>'
+        +(v.operativo?'<div class="dv-field full"><div class="dv-fl">Operativo</div><div class="dv-op">'+dbHl(v.operativo)+'</div></div>':'')
+        +(epH?'<div class="dv-field"><div class="dv-fl">Esempi positivi</div><div class="dv-fv">'+epH+'</div></div>':'')
+        +(enH?'<div class="dv-field"><div class="dv-fl">Falsi positivi</div><div class="dv-fv">'+enH+'</div></div>':'')
+        +(domH?'<div class="dv-field full"><div class="dv-fl">Domande</div>'+domH+'</div>':'')
+        +(coocH?'<div class="dv-field full"><div class="dv-fl">Co-occorrenze</div><div class="dv-cooc-list">'+coocH+'</div></div>':'')
+        +(patH?'<div class="dv-field full"><div class="dv-fl">Pattern</div><div class="dv-pat-row">'+patH+'</div></div>':'')
+        +(tipiH?'<div class="dv-field full"><div class="dv-fl">Tipi narrativi</div><div class="dv-tipo-row">'+tipiH+'</div></div>':'')
+        +(v.note?'<div class="dv-field full"><div class="dv-fl">Note</div><div class="dv-note">'+dbHl(v.note)+'</div></div>':'')
+        +(v.fonte?'<div class="dv-field full"><div class="dv-fonte">'+esc(v.fonte)+'</div></div>':'')
+        +'</div>';
+    }
+    h+='</div>';
+    html+=h;
+  });
+  if(!list.length)html='<div style="padding:40px;text-align:center;color:var(--text3);font-size:12px">Nessuna voce trovata.</div>';
+  document.getElementById('dbList').innerHTML=html;
+}
+
+function dbToggle(code){
+  dbOpenSet.has(code)?dbOpenSet.delete(code):dbOpenSet.add(code);
+  renderDb();
+  if(dbOpenSet.has(code)){setTimeout(function(){var el=document.getElementById('dv-'+code);if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'});},30);}
+}
+
+function dbJumpTo(code,e){
+  e.stopPropagation();
+  dbHighlight=code;
+  dbOpenSet.add(code);
+  dbActiveCat='ALL';
+  dbSearchQ='';
+  document.getElementById('dbSearch').value='';
+  renderDb();
+  setTimeout(function(){var el=document.getElementById('dv-'+code);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},50);
+}
+
+function dbSetCat(c){dbActiveCat=c;renderDb();}
+function dbToggleP(p){if(dbActivePesi.has(p)){if(dbActivePesi.size>1)dbActivePesi.delete(p);}else{dbActivePesi.add(p);}renderDb();}
+
+// ============================================================
+// INIT
+// ============================================================
+renderSess();
+renderDb();
+</script>
+
+</body>
+</html>
